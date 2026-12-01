@@ -177,11 +177,15 @@ jobs:
           sha256sum PCB-Thermal-Lab-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
           test "$(wc -l < SHA256SUMS.txt)" -eq 4
-      - name: User manual (Markdown, a copy of docs/USER_MANUAL.md at the tag, named without the version)
+      - name: User manual (Markdown, docs/USER_MANUAL.md at the tag with its picture links pointing at the tag, named without the version)
         run: |
-          # The PDF of the manual is attached by hand after the release (docs/versions.md A1); the Markdown comes from the tagged tree
-          mkdir -p manual
-          cp docs/USER_MANUAL.md manual/PCB-Thermal-Lab-User-Manual.md
+          # The PDF of the manual is attached by hand after the release (docs/versions.md A1); the Markdown comes from the tagged tree.
+          # A loose file cannot use the relative links `](images/`: each becomes a raw.githubusercontent.com link pinned by the tag.
+          python3 packaging/release_manual.py "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" -o manual/PCB-Thermal-Lab-User-Manual.md
+          # The step fails when a relative link is left or the number of links differs from the source
+          n=$(grep -o '](images/' docs/USER_MANUAL.md | wc -l)
+          m=$(grep -o "](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/docs/images/" manual/PCB-Thermal-Lab-User-Manual.md | wc -l)
+          test "$n" -gt 0 && test "$n" -eq "$m" && ! grep -q '](images/' manual/PCB-Thermal-Lab-User-Manual.md
       - name: Attach to the release (a draft with the CHANGELOG notes and the source note if none exists)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

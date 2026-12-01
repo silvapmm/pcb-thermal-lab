@@ -478,7 +478,7 @@ There is no separate 2.6.1 release (maintainer's decision): everything below, th
 | B1 | the real library-swap test of `REPLACING-QT.txt` on Windows and on Linux, and a look at the packages on those systems (real machines; macOS was done in 2.9.0) | M | PLAN row e42b |
 | B2 | state the minimum Windows version in the README Download table (today only '64-bit Windows') | S | README, Download |
 | B3 | keep the SHA-256 of the Qt source tarballs in the repository (`qt-sources.json`) | S | PLAN row e42b |
-| B4 | rebuild the `SOURCE-OFFER.txt` text for the one-tar layout (the offer of 2.9.0 still says separate files; the same files are inside its tar) and make the `.md` manual's 42 relative image links work outside the repository (absolute links to the release or a note) | S | decisions log 2026-12-01 |
+| B4 | rebuild the `SOURCE-OFFER.txt` text for the one-tar layout (the offer of 2.9.0 still says separate files; the same files are inside its tar) (the `.md` manual's picture links are solved: `packaging/release_manual.py`) | S | decisions log 2026-12-01 |
 
 **2.11: models and numbers**
 

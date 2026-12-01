@@ -121,6 +121,54 @@ def test_qt_source_urls_and_notice_ids():
     assert qt._licence_ids("BSD-3-Clause AND (MIT OR Zlib)") == ["BSD-3-Clause", "MIT", "Zlib"]
 
 
+def test_release_manual_rewrites_only_the_picture_links(tmp_path):
+    """!
+    @brief The release manual keeps the link count, leaves no relative link, changes nothing else and names only existing pictures.
+    @param tmp_path Temporary folder.
+    @return None.
+    """
+    rm = load("release_manual")
+    src = (ROOT / "docs" / "USER_MANUAL.md").read_bytes().decode("utf-8")
+    n = src.count("](images/")
+    assert n == 42
+    out = rm.rewrite(src, "v9.9.9")
+    prefix = "](https://raw.githubusercontent.com/silvapmm/pcb-thermal-lab/v9.9.9/docs/images/"
+    assert out.count(prefix) == n and "](images/" not in out
+    # Undoing the rewrite gives the source byte for byte: nothing else changed
+    assert out.replace(prefix, "](images/") == src
+    names = rm.image_names(src)
+    assert len(names) == n
+    assert [x for x in names if not (ROOT / "docs" / "images" / x).is_file()] == []
+    dest = tmp_path / "m" / "manual.md"
+    assert rm.main(["v9.9.9", "-o", str(dest)]) == 0
+    assert dest.read_bytes().decode("utf-8") == out
+
+
+def test_release_manual_refuses_a_missing_picture(tmp_path):
+    """!
+    @brief A link to a picture that is not in docs/images/ stops the step.
+    @param tmp_path Temporary folder.
+    @return None.
+    """
+    rm = load("release_manual")
+    (tmp_path / "images").mkdir()
+    md = tmp_path / "M.md"
+    md.write_text("a ![x](images/none.png) b\n", encoding="utf-8")
+    assert rm.main(["v1.0.0", "-o", str(tmp_path / "o.md"), "--manual", str(md)]) == 1
+    assert not (tmp_path / "o.md").exists()
+
+
+def test_workflow_builds_the_manual_with_pinned_links(workflow):
+    """!
+    @brief The release job calls release_manual.py and checks the link count.
+    @param workflow Text of the workflow.
+    @return None.
+    """
+    assert "packaging/release_manual.py" in workflow
+    assert "cp docs/USER_MANUAL.md" not in workflow
+    assert "grep -q '](images/'" in workflow
+
+
 @pytest.fixture(scope="module")
 def workflow():
     """!
