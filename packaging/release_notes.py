@@ -4,7 +4,7 @@
 @file release_notes.py
 @brief Extract the section of one version from CHANGELOG.md: the text of a release (`gh release create --notes-file`).
 @details Usage: `python packaging/release_notes.py 2.8.0 [-o notes.md] [--changelog CHANGELOG.md]`. The section starts at the heading `## [X.Y.Z]` and ends
-         before the next `## [` heading; the heading itself is not part of the notes. A pre-release version (2.9.0rc1) without a section of its own takes the `## [Unreleased]` section. With `--build-result` the paragraph about the attached Qt source is appended; with `--sums` (the SHA256SUMS.txt of the release) the "First run" section is appended too (macOS and Windows confirmations, the Linux glibc requirement, the SHA-256 of each package and the pointer to REPLACING-QT.txt). Exit code 1 when the version has no section (never a silent empty
+         before the next `## [` heading; the heading itself is not part of the notes. A pre-release version (2.9.0rc1) without a section of its own takes the `## [Unreleased]` section. With `--build-result` the paragraph about the attached Qt source tar is appended; with `--sums` (the SHA256SUMS.txt of the release) the "First run" section is appended too (macOS and Windows confirmations, the Linux glibc requirement, the SHA-256 of each package and the pointer to REPLACING-QT.txt). Exit code 1 when the version has no section (never a silent empty
          file), so that a release without its CHANGELOG entry stops the workflow.
 """
 
@@ -33,29 +33,33 @@ def extract(text, version):
     return "\n".join(lines[start + 1:end]).strip() + "\n"
 
 
-def source_section(qt, pyside, assets):
+def source_section(qt, pyside, assets, version):
     """!
-    @brief The paragraph that every release's notes carry about the Qt and PySide source attached to it (LGPL-3.0).
+    @brief The paragraph that every release's notes carry about the Qt and PySide source attached to it (LGPL-3.0): one plain tar that holds the tarballs.
     @param qt Qt version.
     @param pyside PySide6 version.
-    @param assets Names of the attached source tarballs.
+    @param assets Names of the source tarballs inside the tar.
+    @param version Version of the program without the v, for example "2.10.0" (names the tar).
     @return str Markdown, ending with a newline.
     """
-    names = "\n".join(f"- `{a}`" for a in assets)
-    return (f"\n## Qt and PySide source\n\nThe packages include Qt {qt} and PySide6 {pyside} under the LGPL-3.0, unmodified. Their exact source is attached to this release:\n\n"
-            f"{names}\n- `QT-SOURCE-SHA256.txt` (the SHA-256 sums of the tarballs)\n\nThe licence texts, the notices, `SOURCE-OFFER.txt` and `REPLACING-QT.txt` are inside each package.\n")
+    names = "\n".join(f"  - `{a}`" for a in assets)
+    tar = f"PCB-Thermal-Lab-{version}-Qt-source.tar"
+    return (f"\n## Qt and PySide source\n\nThe packages include Qt {qt} and PySide6 {pyside} under the LGPL-3.0, unmodified. Their exact source is attached to this release "
+            f"as one plain tar, `{tar}` (not recompressed; its files are already `.tar.xz`). Unpack it with `tar -xf {tar}`; the folder `Qt-source/` holds:\n\n"
+            f"{names}\n  - `QT-SOURCE-SHA256.txt` (the SHA-256 sums of the tarballs)\n\n`SHA256SUMS.txt` covers the three packages and this tar. "
+            "The licence texts, the notices, `SOURCE-OFFER.txt` and `REPLACING-QT.txt` are inside each package.\n")
 
 
 def package_sums(sums_text):
     """!
-    @brief The SHA-256 lines of the packages in a SHA256SUMS.txt (the Qt tarballs are left out: the source section lists them).
+    @brief The SHA-256 lines of the packages in a SHA256SUMS.txt (the Qt source tar is left out: the source section names it).
     @param sums_text Content of SHA256SUMS.txt (`<64 hex digits>  <file name>` per line).
     @return list of (str, str): (file name, SHA-256), in file order.
     """
     out = []
     for line in sums_text.splitlines():
         m = re.fullmatch(r"([0-9a-fA-F]{64})\s+\*?(PCB-Thermal-Lab-\S+)", line.strip())
-        if m:
+        if m and not m.group(2).endswith("-Qt-source.tar"):
             out.append((m.group(2), m.group(1).lower()))
     return out
 
@@ -79,7 +83,7 @@ def first_run_section(sums, qt, pyside):
         "(Ubuntu 20.04, Debian 11, RHEL and Rocky 8 and 9) are not supported by this package: run from source with pip instead.\n\n"
         f"Packages (SHA-256; `sha256sum -c SHA256SUMS.txt` checks them):\n\n| File | SHA-256 |\n| :-- | :-- |\n{rows}\n\n"
         f"Qt {qt} and PySide6 {pyside} are bundled under the LGPL-3.0 as separate, replaceable files. How to replace them with your own build: `REPLACING-QT.txt` "
-        "in the package (the Qt source is attached to this release).\n")
+        "in the package (the Qt source tar is attached to this release).\n")
 
 
 def main(argv=None):
@@ -91,7 +95,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("@details")[0].replace("@file release_notes.py", "").strip())
     ap.add_argument("version", help="version without the leading v, for example 2.8.0")
     ap.add_argument("-o", "--output", help="file to write (default: standard output)")
-    ap.add_argument("--build-result", help="a BUILD-RESULT*.json of the release: append the paragraph that lists the attached Qt and PySide source tarballs")
+    ap.add_argument("--build-result", help="a BUILD-RESULT*.json of the release: append the paragraph that names the attached Qt and PySide source tar")
     ap.add_argument("--sums", help="the SHA256SUMS.txt of the release (with --build-result): append the 'First run' section with the checksums of the packages")
     ap.add_argument("--changelog", default=str(ROOT / "CHANGELOG.md"), help="CHANGELOG.md to read")
     args = ap.parse_args(argv)
@@ -106,7 +110,7 @@ def main(argv=None):
         return 1
     if args.build_result:
         info = json.loads(Path(args.build_result).read_text(encoding="utf-8"))
-        notes += source_section(info["qt"], info["pyside"], info["source_assets"])
+        notes += source_section(info["qt"], info["pyside"], info["source_assets"], version)
         if args.sums:
             sums = package_sums(Path(args.sums).read_text(encoding="utf-8"))
             if not sums:

@@ -141,7 +141,7 @@ def test_workflow_triggers_and_gates(workflow):
     assert "secrets." not in workflow.replace("secrets.GITHUB_TOKEN", "")
     assert "packaging/release_notes.py" in release
     assert "ATTACH_QT_SOURCE" not in workflow and "attach-source" not in workflow     # The Qt source is always on the release: no switch
-    assert "--release" in workflow and "check_release.py" in release and "qt-source/*" in release and "--json assets" in release
+    assert "--release" in workflow and "check_release.py" in release and "files/qt-source/*" in release and "--json assets" in release
 
 
 def test_workflow_checks_the_tag_and_runs_the_selftest(workflow):
@@ -177,6 +177,7 @@ def test_source_offer_names_the_attached_tarballs_and_the_second_contact(tmp_pat
         build.write_notice_files(tmp_path, release)
         text = (tmp_path / "SOURCE-OFFER.txt").read_text(encoding="utf-8")
         assert "attached to the release page" in text and "qtbase-everywhere-src-6.12.0.tar.xz" in text
+        assert "inside the tar PCB-Thermal-Lab-" in text and "-Qt-source.tar" in text
         assert "https://github.com/silvapmm/pcb-thermal-lab/issues" in text and "Pedro Silva (PMS Labs)" in text
         assert "by e-mail at silva.pmm@gmail.com" in text and "TODO" not in text
         assert "silva.pmm@gmail.com" in (tmp_path / "NOTICE.txt").read_text(encoding="utf-8")
@@ -269,26 +270,51 @@ def test_check_release_looks_inside_the_archives(tmp_path):
     assert check.archive_problems(make_package(tmp_path, "linux-x64", extra=("licenses/Qt/libreadline-notice.so",)), results["linux-x64"]) == []
 
 
-def test_check_release_compares_the_packages_and_the_source(tmp_path):
-    """The release job's check: equal Qt and PySide versions in the three results, and every source tarball present."""
+def make_qt_tar(folder, names, version="9.9.9", sums=None, compress=False):
+    """!
+    @brief Write a fake Qt source tar (top folder Qt-source/) as the release job makes it.
+    @param folder Where to write it.
+    @param names Names of the source tarballs inside.
+    @param version Version of the program in the tar's name.
+    @param sums Text of QT-SOURCE-SHA256.txt (default: the right sums).
+    @param compress True to gzip it (the check must refuse that).
+    @return pathlib.Path of the tar.
+    """
     import hashlib
+    import io
+    import tarfile
+    check = load("check_release")
+    data = {n: ("x" + n).encode() for n in names}
+    data["QT-SOURCE-SHA256.txt"] = (sums if sums is not None else "".join(f"{hashlib.sha256(d).hexdigest()}  {n}\n" for n, d in list(data.items()))).encode()
+    path = folder / check.qt_source_tar(version)
+    with tarfile.open(path, "w:gz" if compress else "w") as t:
+        for n, d in data.items():
+            info = tarfile.TarInfo(f"Qt-source/{n}")
+            info.size = len(d)
+            t.addfile(info, io.BytesIO(d))
+    return path
+
+
+def test_check_release_compares_the_packages_and_the_source(tmp_path):
+    """The release job's check: equal Qt and PySide versions in the three results, and the Qt source tar holds every source tarball with the right sums."""
     import json
     check = load("check_release")
     names = ["qtbase-everywhere-src-6.12.0.tar.xz", "pyside-setup-everywhere-src-6.12.0.tar.xz"]
-    (tmp_path / "qt-source").mkdir()
-    for n in names:
-        (tmp_path / "qt-source" / n).write_text("x" + n)
-    (tmp_path / "qt-source" / "QT-SOURCE-SHA256.txt").write_text("".join(f"{hashlib.sha256(('x' + n).encode()).hexdigest()}  {n}\n" for n in names))
+    tar = make_qt_tar(tmp_path, names)
     for system in check.SYSTEMS:
         make_package(tmp_path, system)
         res = {"version": "9.9.9", "qt": "6.12.0", "pyside": "6.12.0", "archive": package_archive(system), "source_assets": names, "os": system.split("-")[0],
                "folder": f"PCB-Thermal-Lab-9.9.9-{system}", "executable": EXECUTABLES[system]}
         (tmp_path / f"BUILD-RESULT-{system}.json").write_text(json.dumps(res))
+    assert tar.name == "PCB-Thermal-Lab-9.9.9-Qt-source.tar"
     assert check.check(tmp_path) == [] and check.check(tmp_path, "9.9.9") == []
     assert any("the tag says 9.9.8" in p for p in check.check(tmp_path, "9.9.8"))          # The packages must be the version of the tag
-    (tmp_path / "qt-source" / names[1]).write_text("tampered")
-    assert any("SHA-256 differs" in p for p in check.check(tmp_path))                     # A tarball that is not the one whose sum was checked at download
-    (tmp_path / "qt-source" / names[1]).write_text("x" + names[1])
+    # A tarball that is not the one whose sum was checked at download
+    make_qt_tar(tmp_path, names, sums="".join(f"{'0' * 64}  {n}\n" for n in names))
+    assert any("SHA-256 differs" in p for p in check.check(tmp_path))
+    make_qt_tar(tmp_path, names, sums=f"{'0' * 64}  {names[0]}\n")
+    assert any(f"{names[1]} is not in QT-SOURCE-SHA256.txt" in p for p in check.check(tmp_path))
+    make_qt_tar(tmp_path, names)
     newer = json.loads((tmp_path / "BUILD-RESULT-linux-x64.json").read_text())
     for system in check.SYSTEMS:                                                          # All three agree with each other but not with the tarballs' version
         (tmp_path / f"BUILD-RESULT-{system}.json").write_text(json.dumps(dict(newer, qt="6.12.1", pyside="6.12.1")))
@@ -296,19 +322,25 @@ def test_check_release_compares_the_packages_and_the_source(tmp_path):
     for system in check.SYSTEMS:
         (tmp_path / f"BUILD-RESULT-{system}.json").write_text(json.dumps(newer))
     assert check.main([str(tmp_path), "--version", "v9.9.9"]) == 0 and check.main([str(tmp_path), "--version", "9.9.8"]) == 1
+    make_qt_tar(tmp_path, names, compress=True)                                           # No recompression: a gzipped tar is refused
+    assert any("plain tar" in p for p in check.check(tmp_path))
+    make_qt_tar(tmp_path, names[1:])                                                      # A tarball of the list is missing from the tar
+    assert any(names[0] in p and "is missing" in p for p in check.check(tmp_path))
+    tar.unlink()
+    assert any("Qt-source.tar is missing" in p for p in check.check(tmp_path))
+    make_qt_tar(tmp_path, names)
     bad = json.loads((tmp_path / "BUILD-RESULT-linux-x64.json").read_text())
     bad["pyside"] = "6.12.1"
     (tmp_path / "BUILD-RESULT-linux-x64.json").write_text(json.dumps(bad))
     assert any("pyside differs" in p for p in check.check(tmp_path))
-    (tmp_path / "qt-source" / names[0]).unlink()
-    assert any(names[0] in p for p in check.check(tmp_path))
 
 
 def test_release_notes_list_the_source_tarballs():
-    """The notes of a release name the Qt and PySide versions, the attached tarballs and the checksum file."""
+    """The notes of a release name the Qt and PySide versions, the one attached tar, the tarballs inside it and the checksum file."""
     notes = load("release_notes")
-    text = notes.source_section("6.12.0", "6.12.0", ["qtbase-everywhere-src-6.12.0.tar.xz"])
+    text = notes.source_section("6.12.0", "6.12.0", ["qtbase-everywhere-src-6.12.0.tar.xz"], "2.10.0")
     assert "Qt 6.12.0" in text and "qtbase-everywhere-src-6.12.0.tar.xz" in text and "QT-SOURCE-SHA256.txt" in text
+    assert "`PCB-Thermal-Lab-2.10.0-Qt-source.tar`" in text and "Qt-source/" in text
 
 
 def test_gpl_text_is_the_spdx_text():
@@ -579,8 +611,11 @@ def test_workflow_pins_actions_and_attaches_the_source_first(workflow):
     uses = re.findall(r"uses:\s*(\S+)", workflow)
     assert uses and all(re.fullmatch(r"[\w-]+/[\w-]+@[0-9a-f]{40}", u) for u in uses), uses
     release = workflow.split("\n  release:")[1]
-    assert release.index("files/qt-source/* --clobber") < release.index("files/PCB-Thermal-Lab-* files/SHA256SUMS.txt --clobber")
-    assert "(cd qt-source && sha256sum *.tar.xz)" in release and "--version \"${GITHUB_REF_NAME#v}\"" in release
+    assert release.index('-Qt-source.tar" --clobber') < release.index("files/PCB-Thermal-Lab-*.zip")
+    assert "tar --owner=0 --group=0 --numeric-owner -cf" in release and "sha256sum PCB-Thermal-Lab-* > SHA256SUMS.txt" in release
+    assert release.index("tar --owner=0") < release.index("check_release.py") < release.index("sha256sum PCB-Thermal-Lab-*")
+    assert "sha256sum *.tar.xz" not in release and "PCB-Thermal-Lab-User-Manual.md" in release and "docs/USER_MANUAL.md" in release
+    assert "--version \"${GITHUB_REF_NAME#v}\"" in release
     assert "--prerelease" in release and "prerelease=true" in workflow
     assert "PCB-Thermal-Lab-cli.exe" in workflow and "xvfb-run -a" in workflow and "FILES-*.txt" in workflow
 
@@ -623,14 +658,14 @@ def test_release_notes_have_a_first_run_section_with_the_checksums(tmp_path):
     PySide and the pointer to REPLACING-QT.txt; the tarballs of the sums file are not repeated in the table; without a package line the call fails."""
     notes = load("release_notes")
     d1, d2, d3 = "a" * 64, "b" * 64, "c" * 64
-    sums = f"{d1}  PCB-Thermal-Lab-2.9.0-windows-x64.zip\n{d2}  PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz\n{d3}  PCB-Thermal-Lab-2.9.0-macos-arm64.zip\n{'d' * 64}  qtbase-everywhere-src-6.12.0.tar.xz\n"
+    sums = f"{d1}  PCB-Thermal-Lab-2.9.0-windows-x64.zip\n{d2}  PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz\n{d3}  PCB-Thermal-Lab-2.9.0-macos-arm64.zip\n{'d' * 64}  qtbase-everywhere-src-6.12.0.tar.xz\n{'e' * 64}  PCB-Thermal-Lab-2.9.0-Qt-source.tar\n"
     pairs = notes.package_sums(sums)
     assert [n for n, _ in pairs] == ["PCB-Thermal-Lab-2.9.0-windows-x64.zip", "PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz", "PCB-Thermal-Lab-2.9.0-macos-arm64.zip"]
     text = notes.first_run_section(pairs, "6.12.0", "6.12.0")
     for must in ("Open Anyway", "Privacy & Security", "macOS 14", "authenticate", "More info", "Run anyway", "glibc 2.35", "Ubuntu 22.04", "Debian 12", "Fedora 36",
                  "Ubuntu 20.04", "Debian 11", "RHEL", "run from source", d1, d2, d3, "Qt 6.12.0", "PySide6 6.12.0", "REPLACING-QT.txt"):
         assert must in text, must
-    assert "qtbase" not in text
+    assert "qtbase" not in text and "Qt-source.tar" not in text and "e" * 64 not in text
     # With the real CHANGELOG: the section of the version is kept at the top and the new sections follow it
     log = tmp_path / "sums.txt"
     log.write_text(sums, encoding="utf-8")

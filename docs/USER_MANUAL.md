@@ -166,13 +166,14 @@ calculation process and the energy balance, and exits with a code that says the 
    RHEL and Rocky 8 and 9) are not supported by the package: install from source (section 2.3).
    A normal desktop already has the system libraries Qt needs.
 
-**Checking the download.** The release lists the SHA-256 checksum of each package
-(`SHA256SUMS.txt`). Compare it with `shasum -a 256 FILE` (macOS), `sha256sum FILE` (Linux) or
+**Checking the download.** The release lists the SHA-256 checksum of each package and of the
+Qt source tar (`SHA256SUMS.txt`). Compare it with `shasum -a 256 FILE` (macOS), `sha256sum FILE` (Linux) or
 `Get-FileHash FILE` (PowerShell on Windows).
 
 **Qt.** The packages include Qt and PySide 6 under the LGPL-3.0 as separate, replaceable files.
 The licence texts, `SOURCE-OFFER.txt` and `REPLACING-QT.txt` are in each package, and the exact
-Qt source is attached to the release.
+Qt source is attached to the release as one tar, `PCB-Thermal-Lab-<version>-Qt-source.tar`
+(unpack it with `tar -xf`; its folder `Qt-source/` holds the source tarballs and their checksums).
 
 ### 2.3 From the source code
 

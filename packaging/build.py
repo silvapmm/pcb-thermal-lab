@@ -417,7 +417,8 @@ def write_notice_files(staging, release):
     assets = "\n".join(f"    {n}" for n in source_assets(qt, pyside))
     # Every release carries the exact tarballs (maintainer's decision): there is no mode without them
     where = (f"The complete corresponding source of exactly these versions is attached to the release page of this version of the program:\n"
-             f"  https://github.com/silvapmm/pcb-thermal-lab/releases/tag/{tag}\nas these files (their SHA-256 sums are in QT-SOURCE-SHA256.txt in the same place):\n{assets}\n"
+             f"  https://github.com/silvapmm/pcb-thermal-lab/releases/tag/{tag}\ninside the tar PCB-Thermal-Lab-{version()}-Qt-source.tar (unpack it with `tar -xf`; the folder Qt-source/ holds\n"
+             f"these files and QT-SOURCE-SHA256.txt with their SHA-256 sums; SHA256SUMS.txt of the release covers the tar):\n{assets}\n"
              "(qtwayland is needed only for the Linux package.) The Qt Project publishes the same files, and you may use them too:")
     # The written offer needs a second contact that does not depend on GitHub: never write an offer without it
     if not SECOND_CONTACT:

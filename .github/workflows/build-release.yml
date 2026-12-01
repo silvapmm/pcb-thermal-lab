@@ -4,8 +4,9 @@
 # it builds, runs the --selftest of the package and attaches the files; it runs no test battery (that is the local CI, CLAUDE.md section 12).
 # Triggers: a tag v* (the release), and a push to a branch build-test/** (a trial: build and self-test only, the release job never runs there).
 # The release job never publishes: it creates the release as a DRAFT with the CHANGELOG notes and the list of the Qt source (never Latest, never generated notes),
-# attaches the source and then the packages; the maintainer's flow publishes it (`gh release edit`, not a draft, Latest) after checking the assets
-# (docs/versions.md A1). If a release already exists, the files are attached to it, the source first.
+# attaches the Qt source tar and then the packages, the checksums and the Markdown manual; the maintainer's flow publishes it (`gh release edit`, not a draft, Latest) after checking the assets
+# (docs/versions.md A1). If a release already exists, the files are attached to it, the source tar first.
+# Assets of vX.Y.Z: PCB-Thermal-Lab-X.Y.Z-{windows-x64.zip,linux-x64.tar.gz,macos-arm64.zip,Qt-source.tar}, SHA256SUMS.txt, PCB-Thermal-Lab-User-Manual.md (the PDF by hand).
 name: Build release packages
 
 on:
@@ -158,36 +159,57 @@ jobs:
           path: files
           pattern: package-*
           merge-multiple: true
-      - name: The three packages and the attached Qt source must agree
-        run: python3 packaging/check_release.py files --version "${GITHUB_REF_NAME#v}"
-      - name: Checksums of every package
+      - name: The Qt and PySide source in ONE plain tar (no recompression, top folder Qt-source/)
         run: |
-          # The names as the release lists them (flat), so that `sha256sum -c SHA256SUMS.txt` works in the folder of the downloaded files
+          # Maintainer's decision (2026-12-01): no loose tarballs; the five .tar.xz and QT-SOURCE-SHA256.txt travel in PCB-Thermal-Lab-X.Y.Z-Qt-source.tar
+          V="${GITHUB_REF_NAME#v}"
+          mkdir -p qt-pack/Qt-source
+          cp files/qt-source/* qt-pack/Qt-source/
+          tar --owner=0 --group=0 --numeric-owner -cf "files/PCB-Thermal-Lab-$V-Qt-source.tar" -C qt-pack Qt-source
+          tar -tvf "files/PCB-Thermal-Lab-$V-Qt-source.tar"
+      - name: The three packages and the Qt source tar must agree
+        run: python3 packaging/check_release.py files --version "${GITHUB_REF_NAME#v}"
+      - name: Checksums of the three packages and the Qt source tar
+        run: |
+          # The names as the release lists them (flat), so that `sha256sum -c SHA256SUMS.txt` works in the folder of the downloaded files.
+          # The glob takes the three packages and the Qt tar (BUILD-RESULT-*, FILES-* and the manual do not start with PCB-Thermal-Lab-)
           cd files
           sha256sum PCB-Thermal-Lab-* > SHA256SUMS.txt
-          (cd qt-source && sha256sum *.tar.xz) >> SHA256SUMS.txt
           cat SHA256SUMS.txt
-      - name: Attach to the release (a draft with the CHANGELOG notes and the source list if none exists)
+          test "$(wc -l < SHA256SUMS.txt)" -eq 4
+      - name: User manual (Markdown, a copy of docs/USER_MANUAL.md at the tag, named without the version)
+        run: |
+          # The PDF of the manual is attached by hand after the release (docs/versions.md A1); the Markdown comes from the tagged tree
+          mkdir -p manual
+          cp docs/USER_MANUAL.md manual/PCB-Thermal-Lab-User-Manual.md
+      - name: Attach to the release (a draft with the CHANGELOG notes and the source note if none exists)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PRERELEASE: ${{ needs.check.outputs.prerelease }}
         run: |
           TAG="$GITHUB_REF_NAME"
+          V="${TAG#v}"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            python3 packaging/release_notes.py "${TAG#v}" --build-result files/BUILD-RESULT-linux-x64.json --sums files/SHA256SUMS.txt -o notes.md
+            python3 packaging/release_notes.py "$V" --build-result files/BUILD-RESULT-linux-x64.json --sums files/SHA256SUMS.txt -o notes.md
             EXTRA=""; if [[ "$PRERELEASE" == "true" ]]; then EXTRA="--prerelease"; fi
             gh release create "$TAG" --draft $EXTRA --verify-tag --title "$TAG" --notes-file notes.md
           fi
           # The exact Qt and PySide source goes with the packages, always: the LGPL asks for it from the place that distributes the libraries. Never delete a release
-          # or one of its assets, never move its tag; the packages are never published before these files are attached (the release is a draft until then).
-          # The source first: if the release is already public, no package is ever on it without its source
-          gh release upload "$TAG" files/qt-source/* --clobber
-          gh release upload "$TAG" files/PCB-Thermal-Lab-* files/SHA256SUMS.txt --clobber
-      - name: The release lists the source tarballs
+          # or one of its assets, never move its tag; the packages are never published before the tar is attached (the release is a draft until then).
+          # The source tar first: if the release is already public, no package is ever on it without its source
+          gh release upload "$TAG" "files/PCB-Thermal-Lab-$V-Qt-source.tar" --clobber
+          gh release upload "$TAG" files/PCB-Thermal-Lab-*.zip files/PCB-Thermal-Lab-*.tar.gz files/SHA256SUMS.txt manual/PCB-Thermal-Lab-User-Manual.md --clobber
+      - name: The release lists the packages, the Qt source tar, the sums and the manual
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # The manual PDF is attached by hand afterwards, so it is not expected here
+          V="${GITHUB_REF_NAME#v}"
           gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | tee assets.txt
-          for f in files/qt-source/* files/PCB-Thermal-Lab-* files/SHA256SUMS.txt; do grep -qx "$(basename "$f")" assets.txt || { echo "::error::$(basename "$f") is not attached"; exit 1; }; done
+          for n in "PCB-Thermal-Lab-$V-windows-x64.zip" "PCB-Thermal-Lab-$V-linux-x64.tar.gz" "PCB-Thermal-Lab-$V-macos-arm64.zip" "PCB-Thermal-Lab-$V-Qt-source.tar" SHA256SUMS.txt PCB-Thermal-Lab-User-Manual.md; do
+            grep -qx "$n" assets.txt || { echo "::error::$n is not attached"; exit 1; }
+          done
+          # Nothing else of ours: no loose Qt tarball
+          if grep -E '\.tar\.xz$|^QT-SOURCE-SHA256' assets.txt; then echo "::error::loose Qt source files are on the release"; exit 1; fi
