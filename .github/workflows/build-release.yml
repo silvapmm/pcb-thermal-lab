@@ -3,7 +3,7 @@
 # Builds the downloadable packages (Windows x64, Linux x64, macOS arm64) and attaches them to the release of a tag. It is the only remote job of the project:
 # it builds, runs the --selftest of the package and attaches the files; it runs no test battery (that is the local CI, CLAUDE.md section 12).
 # Triggers: a tag v* (the release), and a push to a branch build-test/** (a trial: build and self-test only, the release job never runs there).
-# The release job never publishes: it creates the release as a DRAFT with the CHANGELOG notes and the list of the Qt source (never Latest, never generated notes),
+# The release job never publishes: it creates the release as a DRAFT with the short release text (what it is, First run with the checksums, the Qt source; never the CHANGELOG text, never Latest, never generated notes),
 # attaches the Qt source tar and then the packages, the checksums and the Markdown manual; the maintainer's flow publishes it (`gh release edit`, not a draft, Latest) after checking the assets
 # (docs/versions.md A1). If a release already exists, the files are attached to it, the source tar first.
 # Assets of vX.Y.Z: PCB-Thermal-Lab-X.Y.Z-{windows-x64.zip,linux-x64.tar.gz,macos-arm64.zip,Qt-source.tar}, SHA256SUMS.txt, PCB-Thermal-Lab-User-Manual.md (the PDF by hand).
@@ -43,7 +43,7 @@ jobs:
               exit 1
             fi
             python3 packaging/release_notes.py "$VERSION" -o /dev/null
-            echo "tag and version agree; the CHANGELOG has a section for $VERSION"
+            echo "tag and version agree; the CHANGELOG has the entry of $VERSION"
             # A pre-release version (2.9.0rc1, 2.9.0b2: the tag v2.9.0rc1) makes a draft marked pre-release
             if [[ "$VERSION" =~ [0-9](a|b|rc)[0-9]+$ ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
           else
@@ -186,7 +186,7 @@ jobs:
           n=$(grep -o '](images/' docs/USER_MANUAL.md | wc -l)
           m=$(grep -o "](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/docs/images/" manual/PCB-Thermal-Lab-User-Manual.md | wc -l)
           test "$n" -gt 0 && test "$n" -eq "$m" && ! grep -q '](images/' manual/PCB-Thermal-Lab-User-Manual.md
-      - name: Attach to the release (a draft with the CHANGELOG notes and the source note if none exists)
+      - name: Attach to the release (a draft with the short text if none exists)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

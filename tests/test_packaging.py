@@ -384,10 +384,10 @@ def test_check_release_compares_the_packages_and_the_source(tmp_path):
 
 
 def test_release_notes_list_the_source_tarballs():
-    """The notes of a release name the Qt and PySide versions, the one attached tar, the tarballs inside it and the checksum file."""
+    """The Qt section of a release names the Qt and PySide versions, the one attached tar, its folder and the checksum file."""
     notes = load("release_notes")
     text = notes.source_section("6.12.0", "6.12.0", ["qtbase-everywhere-src-6.12.0.tar.xz"], "2.10.0")
-    assert "Qt 6.12.0" in text and "qtbase-everywhere-src-6.12.0.tar.xz" in text and "QT-SOURCE-SHA256.txt" in text
+    assert "Qt 6.12.0" in text and "one source tarball" not in text and "QT-SOURCE-SHA256.txt" in text
     assert "`PCB-Thermal-Lab-2.10.0-Qt-source.tar`" in text and "Qt-source/" in text
 
 
@@ -400,12 +400,12 @@ def test_gpl_text_is_the_spdx_text():
 
 
 def test_release_notes_of_a_pre_release_fall_back_to_unreleased(tmp_path):
-    """A pre-release version without its own section takes the Unreleased section; a final version without a section still fails."""
+    """A pre-release version without its own section is accepted through the Unreleased section (its text is not pasted); a final version without a section still fails."""
     notes = load("release_notes")
     log = tmp_path / "CHANGELOG.md"
     log.write_text("# Changelog\n\n## [Unreleased]\n\nnew things\n\n## [2.8.0] - x\n\nold\n", encoding="utf-8")
     out = tmp_path / "notes.md"
-    assert notes.main(["2.9.0rc1", "--changelog", str(log), "-o", str(out)]) == 0 and out.read_text(encoding="utf-8") == "new things\n"
+    assert notes.main(["2.9.0rc1", "--changelog", str(log), "-o", str(out)]) == 0 and "new things" not in out.read_text(encoding="utf-8")
     assert notes.main(["2.9.0", "--changelog", str(log), "-o", str(out)]) == 1
 
 
@@ -701,34 +701,39 @@ def test_every_forbidden_family_is_in_the_forbidden_list_and_the_spec_excludes()
     assert "check_qt_modules(folder, args.release)" in (PKG / "build.py").read_text(encoding="utf-8")
 
 
-def test_release_notes_have_a_first_run_section_with_the_checksums(tmp_path):
-    """The draft notes keep the CHANGELOG section and add the macOS and Windows confirmations, the glibc requirement, the SHA-256 of each package, the versions of Qt and
-    PySide and the pointer to REPLACING-QT.txt; the tarballs of the sums file are not repeated in the table; without a package line the call fails."""
+def test_release_notes_are_short_with_four_parts(tmp_path):
+    """The release text is the fixed sentence (links pinned to the tag), the First run section with the table of SHA-256 (three packages, then the Qt tar), and the Qt
+    section; no CHANGELOG text is pasted; a version without a CHANGELOG entry still fails."""
     notes = load("release_notes")
-    d1, d2, d3 = "a" * 64, "b" * 64, "c" * 64
-    sums = f"{d1}  PCB-Thermal-Lab-2.9.0-windows-x64.zip\n{d2}  PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz\n{d3}  PCB-Thermal-Lab-2.9.0-macos-arm64.zip\n{'d' * 64}  qtbase-everywhere-src-6.12.0.tar.xz\n{'e' * 64}  PCB-Thermal-Lab-2.9.0-Qt-source.tar\n"
+    d1, d2, d3, d4 = "a" * 64, "b" * 64, "c" * 64, "e" * 64
+    sums = (f"{d1}  PCB-Thermal-Lab-2.9.0-windows-x64.zip\n{d2}  PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz\n{d3}  PCB-Thermal-Lab-2.9.0-macos-arm64.zip\n"
+            f"{'d' * 64}  qtbase-everywhere-src-6.12.0.tar.xz\n{d4}  PCB-Thermal-Lab-2.9.0-Qt-source.tar\n")
     pairs = notes.package_sums(sums)
-    assert [n for n, _ in pairs] == ["PCB-Thermal-Lab-2.9.0-windows-x64.zip", "PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz", "PCB-Thermal-Lab-2.9.0-macos-arm64.zip"]
-    text = notes.first_run_section(pairs, "6.12.0", "6.12.0")
-    for must in ("Open Anyway", "Privacy & Security", "macOS 14", "authenticate", "More info", "Run anyway", "glibc 2.35", "Ubuntu 22.04", "Debian 12", "Fedora 36",
-                 "Ubuntu 20.04", "Debian 11", "RHEL", "run from source", d1, d2, d3, "Qt 6.12.0", "PySide6 6.12.0", "REPLACING-QT.txt"):
-        assert must in text, must
-    assert "qtbase" not in text and "Qt-source.tar" not in text and "e" * 64 not in text
-    # With the real CHANGELOG: the section of the version is kept at the top and the new sections follow it
+    assert [n for n, _ in pairs] == ["PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz", "PCB-Thermal-Lab-2.9.0-macos-arm64.zip", "PCB-Thermal-Lab-2.9.0-windows-x64.zip",
+                                     "PCB-Thermal-Lab-2.9.0-Qt-source.tar"]
     log = tmp_path / "sums.txt"
     log.write_text(sums, encoding="utf-8")
     info = tmp_path / "info.json"
-    info.write_text('{"qt": "6.12.0", "pyside": "6.12.0", "source_assets": ["qtbase-everywhere-src-6.12.0.tar.xz"]}', encoding="utf-8")
+    info.write_text('{"qt": "6.12.0", "pyside": "6.12.0", "source_assets": ["a.tar.xz", "b.tar.xz", "c.tar.xz", "d.tar.xz", "e.tar.xz"]}', encoding="utf-8")
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text("# Changelog\n\n## [Unreleased]\n\n## [2.9.0] - x\n\nSECRET CHANGELOG TEXT\n\n## [2.8.0] - y\n\nold\n", encoding="utf-8")
     out = tmp_path / "notes.md"
-    changelog = ROOT / "CHANGELOG.md"
-    version = pcbthermal.__version__                                                   # the version of the tree: after the bump its section exists and Unreleased is empty
-    assert notes.main([version, "--changelog", str(changelog), "--build-result", str(info), "--sums", str(log), "-o", str(out)]) == 0
+    assert notes.main(["2.9.0", "--changelog", str(changelog), "--build-result", str(info), "--sums", str(log), "-o", str(out)]) == 0
     body = out.read_text(encoding="utf-8")
-    released = notes.extract(changelog.read_text(encoding="utf-8"), version)
-    assert released.strip() and body.startswith(released) and body.index("## Qt and PySide source") < body.index("## First run") and d3 in body
+    assert body.startswith("**PCB Thermal Lab 2.9.0**: thermal simulation of printed circuit boards. Packages for Windows x64, Linux x64 and macOS arm64")
+    assert "blob/v2.9.0/CHANGELOG.md" in body and "blob/v2.9.0/docs/versions.md" in body
+    assert "SECRET CHANGELOG TEXT" not in body and "### " not in body and len(body) < 4000
+    assert body.index("## First run") < body.index("## Qt and PySide source")
+    for must in ("Open Anyway", "Privacy & Security", "macOS 14", "authenticate", "More info", "Run anyway", "glibc 2.35", "Ubuntu 22.04", "Debian 12", "Fedora 36",
+                 "Ubuntu 20.04", "Debian 11", "RHEL", "run from source", d1, d2, d3, d4, "Qt 6.12.0", "PySide6 6.12.0", "REPLACING-QT.txt", "SOURCE-OFFER.txt",
+                 "`PCB-Thermal-Lab-2.9.0-Qt-source.tar`", "Qt-source/", "five source tarballs", "LGPL-3.0"):
+        assert must in body, must
+    assert "qtbase" not in body and body.index(d4) > body.index(d3)
+    # A version without a CHANGELOG entry fails; so does a sums file without a package line
+    assert notes.main(["9.9.9", "--changelog", str(changelog), "--build-result", str(info), "--sums", str(log), "-o", str(out)]) == 1
     empty = tmp_path / "empty.txt"
     empty.write_text("nothing\n", encoding="utf-8")
-    assert notes.main([version, "--changelog", str(changelog), "--build-result", str(info), "--sums", str(empty), "-o", str(out)]) == 1
+    assert notes.main(["2.9.0", "--changelog", str(changelog), "--build-result", str(info), "--sums", str(empty), "-o", str(out)]) == 1
     assert "--sums files/SHA256SUMS.txt" in WORKFLOW.read_text(encoding="utf-8")
 
 
