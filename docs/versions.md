@@ -761,3 +761,61 @@ Moved word for word; the detailed map is `docs/models.md`, 'Appendix: module map
 ### A12. Current state of the battery, the 2.8.0 line in full (was section 14)
 
 **Current state of the battery**: the last whole battery gave 4054 passed, 12 skipped (8 gates + 4 pypdfium2 missing), 2 xfailed, 1 warning on the release tree of 2.8.0 (whole battery 55 min 31 s, real-board environment proven loaded; frozen 413 (332 records), compat 5 + 17, secrets 4, published 14 + 1 xfailed, three random-action tests passed, 24-project round trip byte-identical). Frozen numbers 332 records at 2, 1 and 0.5 mm (`tests/regression/data/v2.8.0.json`), compat 5 (v2.4.5) + 17 (v2.7.1), secrets 4, published 14 + 1 xfailed. Known flakes under load: the timing test `tests/test_gui_stress.py::test_live_checks_stress_many_vias_and_option_changes` and the live-check timing test (both pass alone). The history is in `docs/versions.md` ('How each version was tested').
+
+### A13. Detail and history of sections 1 to 12 (moved after 2.9.0)
+
+Moved word for word from `CLAUDE.md` (development at `7e3daa3d`, to give it room under 40 KB); each rule stays in `CLAUDE.md` in short form with a pointer here.
+
+- **Section 1, the history of the program**: (version: `pcbthermal.__version__`; the original wxPython program was "PCB Thermal Simulator Tool" 1.0.0, tag `legacy-wxpython-1.0.0`, commit `641da87`, removed in 2.0.0; old editor JSON files still open through `problem_from_legacy`; why its solvers were replaced: `docs/validation.md` 6)
+
+- **Section 3, rule 3, the docstring example**:
+
+```python
+def solve_fdm(grid, power_map, tolerance=1e-6):
+    """!
+    @brief Solve the steady-state temperature field with the FDM/SOR method.
+
+    @param grid       Solver grid description (cell size, layer count).
+    @param power_map  2D array of heat sources in W per cell.
+    @param tolerance  Convergence threshold on the max temperature change in K.
+
+    @return numpy.ndarray Temperature field in degrees Celsius.
+    @throws ValueError If the grid and power map shapes do not match.
+    """
+    # Validate inputs before starting the iteration
+    ...
+```
+
+- **Section 5, pyamg**:
+- **pyamg** (5.4; `requirements.txt`, README table, About box) is MIT (checked 2026-11-15 in the installed metadata; needs only NumPy and SciPy); imported lazily (`femcore.available()`), so the program runs without it and the FEM is then limited to small meshes.
+
+- **Section 5, PySide 6**:
+- **PySide 6** is LGPL-3.0 (or GPL, or commercial): fine for an MIT repository that imports it; the executables (`packaging/`, onedir only, no EULA, no block on replacing Qt files) ship Qt unmodified under the LGPL-3.0: LGPL and GPL-3 texts, Qt notices, a licence folder per library (the build fails without one), `NOTICE.txt`, `SOURCE-OFFER.txt`, `REPLACING-QT.txt`, the Qt line and Licences button of the About box, the Qt source on every release as ONE plain tar `PCB-Thermal-Lab-X.Y.Z-Qt-source.tar` (the five tarballs inside; never in git) and a written offer; never delete a release or its assets, move its tag or publish a package before the source is attached; no GPL-3-only Qt module, FFmpeg, QtPdf, WebEngine, TLS plug-in or Qt translation.
+
+- **Section 6, Git Workflow, agent worktrees** (the fuller text is A9):
+- **Agent worktrees**: an agent with an isolated worktree gets a local branch `worktree-agent-<id>` in `.claude/worktrees/` (never pushed) and creates its real branch from `development` inside it. After the merge Claude removes the worktree (`git worktree remove`; `--force` only under `.claude/worktrees/`, after the agent finished, when every modified or untracked file is already a git object and git-ignored data is copied elsewhere; maintainer, 2026-11-22), checks `git rev-list --count development..<branch>` is 0 and **lists** the `worktree-agent-*` and `tmp/<name>` branches in its report: **the maintainer deletes them** (agents never delete a branch, tag, release or asset, except the remote `build-test/*`; maintainer, 2026-11-26 and 2026-12-01). Full text: appendix A9.
+
+- **Section 7, OCR providers**:
+- **Providers**: Gemini by default, Anthropic (`--provider anthropic`, a second opinion on equations; its pages go to Anthropic), the local MLX converter as fallback or offline; RECITATION is retried as half-page crops, then the fallback models. Quote both printed and PDF page numbers.
+
+- **Section 9, rule 1**: **Research is investigation only.** Release work (reproduction passes, regression harness, final opinion, refreeze) lives in `releases/` and on branches `release/<version>-<topic>` (`release/regression-harness` for the harness), never in `research/`. Old `research/` names of earlier release branches are listed in `releases/README.md`; the maintainer deletes them by hand.
+
+- **Section 10, item 4, tooltips**: **Tooltips**: every new control gets one (own text or `pcbthermal/gui/tips.py`; `tests/test_tooltips.py`). Exception (maintainer): command buttons whose label says what they do (Run simulation, Auto, Calculate, Help, Close, Open in the browser, Use as the power of a part; `NO_TOOLTIP_BUTTONS`) and the obvious controls of the Gerber import window (exemption lists in that test). A good hint says what the parameter *means*, its unit, a typical range or where the number comes from, and what it is used for (2026-10-22).
+
+- **Section 11, the FEM**:
+- **The FEM is a program model** (maintainer, 2.8.0, reversing the 2.7.0 decision): key `fem`, off by default like the FDM and the 3D solid, which cross-check the three main models (checkbox `Finite elements (FEM)`), optional pyamg; it is **steady and in time** since 2.9.0 (steady: `releases/2.8.0/fem-model/DESIGN.md`; the transient and the comparison campaign, validation 56 and 57: 2.9.0). The independent tool `research/independent-fem-edge` stays the comparison reference of the research.
+
+- **Section 6, Claude Code settings, the opening line**:
+`.claude/settings.json` is **versioned** (maintainer, 2026-11-26; simple on purpose, no sandbox); `.claude/settings.local.json` stays git-ignored for personal overrides and is not used now. Mode `acceptEdits`.
+
+- **Section 7, where the papers and the tool live**:
+- **Where**: papers in `papers/` (git-ignored, never committed, third-party; found by `--papers`, `PCBT_PAPERS` or `papers/` of the main checkout); tool in `tools/ocr/` (MIT, Doxygen, headers; `python -m tools.ocr <command>`, the commands and providers in its README); notes and outputs stay in `papers/` (`ocr/`, `usage.json`, `QUEUE.md`, `notes/`). `pcbthermal` never imports `tools/`.
+
+- **Section 11, the two roadmaps**:
+- Two roadmaps, kept apart: `docs/versions.md` 'Planned' holds only what we want to **implement** (each item once, with a pointer to its evidence); `research/ROADMAP.md` only what we want to **investigate**; an investigation that ends in a feature appears in both ('after the investigation X'); implemented items leave 'Planned'. `research/REVIEW.md` is the review register of every folder (status, program version of the last run), updated in the commit of each review.
+
+- **Section 12, reviewers**:
+- **Reviewers**: at most 2 at once, plus one extra reviewer only for the OCR verification of the papers library (offline, never touching the program or the repository; not counted against the 2, never replacing the reviewer of a model change).
+
+- **Section 12, housekeeping**:
+- **Housekeeping after every agent** (mandatory): worktree removed as in section 6; the local `worktree-agent-*` and `tmp/` branches are listed in the report for the maintainer to delete; the remote `build-test/*` the agent deletes itself.

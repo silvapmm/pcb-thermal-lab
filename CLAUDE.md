@@ -1,18 +1,18 @@
 # CLAUDE.md
 
-Project memory for Claude Code: the rules, the layout, the commands and the current state. Loaded into every session: **rules, not history**: the decisions are in `docs/decisions-log.md`, the batteries in `docs/versions.md` ("How each version was tested"), the detailed module map in `docs/models.md` ("Appendix: module map (detailed)"); "appendix A<n>" below is 'Appendix: passages moved out of CLAUDE.md' of `docs/versions.md`.
+Project memory for Claude Code, loaded into every session: **rules, not history**: the decisions are in `docs/decisions-log.md`, the batteries in `docs/versions.md` ("How each version was tested"), the detailed module map in `docs/models.md` ("Appendix: module map (detailed)"); "appendix A<n>" below is 'Appendix: passages moved out of CLAUDE.md' of `docs/versions.md`.
 
 **Contents**: 1 Overview · 2 Stack · 3 Language and documentation · 4 Conventions · 5 Licences · 6 Git · 7 Papers and OCR · 8 Boards library · 9 Research branches · 10 Before every commit · 11 Models and numbers · 12 Agents and workflow · 13 Structure · 14 Commands · 15 Where to continue · 16 Maintaining this file
 
 ## 1. Project Overview
 
-**PCB Thermal Lab** (version: `pcbthermal.__version__`; the original wxPython program was "PCB Thermal Simulator Tool" 1.0.0, tag `legacy-wxpython-1.0.0`, commit `641da87`, removed in 2.0.0; old editor JSON files still open through `problem_from_legacy`; why its solvers were replaced: `docs/validation.md` 6) is a physics package, command line and PySide 6 application for the thermal simulation of printed circuit boards. Author Pedro Silva (PMS Labs); MIT licence, Copyright (c) 2025-2026 Pedro Silva (PMS Labs) (`LICENSE`).
-- Users draw zones, heaters, vias and heatsinks (or import Gerber files) and run three main models, keys `fvm` (**Finite volume (FVM), reference**, cell-centred, direct/CG/SOR), `lumped` (**Thermal network (LPTN)**, rings per heater) and `analytic` (**Analytical (Fourier series)**, multilayer series with local corrections), plus three models off by default that cross-check them: `fdm` (node-centred finite differences of the same layered model, steady and time; see `docs/models.md` "FDM or FVM"), `solid3d` (3D finite volumes with real slabs, steady) and `fem` (finite elements, steady, see section 11).
-- Outputs: temperature maps, power profiles in time (square waves, CSV tables), animations, hotspots, gradients, zone and heater statistics, reports, CSV and figures. Projects are JSON (`.pcbt.json`) or a package (`.pcbtz`). Full feature list: `README.md`.
+**PCB Thermal Lab** (version: `pcbthermal.__version__`; the wxPython 1.0.0 it replaced, tag `legacy-wxpython-1.0.0`: appendix A13) is a physics package, command line and PySide 6 application for the thermal simulation of printed circuit boards. Author Pedro Silva (PMS Labs); MIT licence, Copyright (c) 2025-2026 Pedro Silva (PMS Labs) (`LICENSE`).
+- Users draw zones, heaters, vias and heatsinks (or import Gerber files) and run three main models, keys `fvm` (**Finite volume (FVM), reference**, cell-centred, direct/CG/SOR), `lumped` (**Thermal network (LPTN)**, rings per heater) and `analytic` (**Analytical (Fourier series)**, multilayer series with local corrections), plus three models off by default that cross-check them: `fdm` (node-centred finite differences of the same layered model, steady and time; see `docs/models.md` "FDM or FVM"), `solid3d` (3D finite volumes with real slabs, steady) and `fem` (finite elements, steady and in time, see section 11).
+- Outputs (maps, power profiles in time, animations, statistics, reports, CSV, figures) and the full feature list: `README.md`. Projects are JSON (`.pcbt.json`) or a package (`.pcbtz`).
 
 ## 2. Technology Stack
 
-- Python 3.13 in `.venv/` (git-ignored): `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`. Always run Python through `.venv/bin/python` (the system Python has none of the dependencies).
+- Python 3.13 in `.venv/` (git-ignored; made as in section 14). Always run Python through `.venv/bin/python` (the system Python has none of the dependencies).
 - NumPy and SciPy (physics), pyamg (MIT; the preconditioner of the finite-element model on large meshes, optional at run time), Matplotlib (figures), PySide 6 (GUI), pytest + pytest-qt + pytest-timeout (tests).
 
 ## 3. Language and Documentation Rules
@@ -21,23 +21,7 @@ Mandatory for all code and documentation.
 
 1. **Everything is in English**: code, identifiers, comments, docstrings, documentation files and everything git-related (section 6). Chat with the maintainer may be in Portuguese; the repository never is.
 2. **Inline comments** throughout the code (`#` in Python): the *why* and any non-obvious step, not a restatement of the code.
-3. **Doxygen-style documentation** for every module, class, function and method, as a docstring with Doxygen commands; at least `@brief`, `@param`, `@return` (plus `@throws`, `@note`, `@see` where useful); each file starts with a `@file` / `@brief` block:
-
-   ```python
-   def solve_fdm(grid, power_map, tolerance=1e-6):
-       """!
-       @brief Solve the steady-state temperature field with the FDM/SOR method.
-
-       @param grid       Solver grid description (cell size, layer count).
-       @param power_map  2D array of heat sources in W per cell.
-       @param tolerance  Convergence threshold on the max temperature change in K.
-
-       @return numpy.ndarray Temperature field in degrees Celsius.
-       @throws ValueError If the grid and power map shapes do not match.
-       """
-       # Validate inputs before starting the iteration
-       ...
-   ```
+3. **Doxygen-style documentation** for every module, class, function and method, as a docstring with Doxygen commands; at least `@brief`, `@param`, `@return` (plus `@throws`, `@note`, `@see` where useful); the docstring opens with `"""!`; each file starts with a `@file` / `@brief` block. Example: appendix A13.
 4. **Licence header on every source, script and configuration file** (maintainer, mandatory, in ALL files): the first two lines of every `.py` file (after a shebang or an encoding line, if any, and before the module docstring, which stays the first statement) are exactly:
 
    ```python
@@ -62,8 +46,8 @@ The project is MIT (`LICENSE`). Rules (maintainer, 2026-10-23):
 - **Everything of ours is MIT**: code, documents (`README.md`, `CHANGELOG.md`, `docs/`, the user guide), `research/` (documents, scripts, figures), the screenshots in `docs/images/` and the icon in `ico/` (ours, confirmed 2026-10-23). Third-party material is quoted with its source and keeps its owner's licence.
 - **One statement**: `LICENSE`, `README.md` ("Author and license", with the table of the libraries), the About box (`pcbthermal/gui/help.py`) and this file say the same thing; change them together.
 - **A new dependency** gets its licence checked (installed metadata or PyPI) and added to the README table in the same commit. Copyleft code (GPL, AGPL) is never copied or vendored, only ideas and public formats are used; libraries are installed by `pip` and imported, never vendored.
-- **pyamg** (5.4; `requirements.txt`, README table, About box) is MIT (checked 2026-11-15 in the installed metadata; needs only NumPy and SciPy); imported lazily (`femcore.available()`), so the program runs without it and the FEM is then limited to small meshes.
-- **PySide 6** is LGPL-3.0 (or GPL, or commercial): fine for an MIT repository that imports it; the executables (`packaging/`, onedir only, no EULA, no block on replacing Qt files) ship Qt unmodified under the LGPL-3.0: LGPL and GPL-3 texts, Qt notices, a licence folder per library (the build fails without one), `NOTICE.txt`, `SOURCE-OFFER.txt`, `REPLACING-QT.txt`, the Qt line and Licences button of the About box, the Qt source on every release as ONE plain tar `PCB-Thermal-Lab-X.Y.Z-Qt-source.tar` (the five tarballs inside; never in git) and a written offer; never delete a release or its assets, move its tag or publish a package before the source is attached; no GPL-3-only Qt module, FFmpeg, QtPdf, WebEngine, TLS plug-in or Qt translation.
+- **pyamg** is MIT, imported lazily (`femcore.available()`): the program runs without it, the FEM then limited to small meshes.
+- **PySide 6** is LGPL-3.0: fine to import; the executables (`packaging/`, onedir only, no EULA, Qt files replaceable) ship Qt unmodified under the LGPL-3.0 with its texts, notices and a licence folder per library (the build fails without one), the Qt source tar `PCB-Thermal-Lab-X.Y.Z-Qt-source.tar` on every release (never in git) and a written offer (full list: appendix A13); never delete a release or its assets, move its tag or publish a package before the source is attached; no GPL-3-only Qt module, FFmpeg, QtPdf, WebEngine, TLS plug-in or Qt translation.
 - **Third-party data** (boards, datasheets, catalogue values): numbers and facts with their source are fine; copies of files or renders of someone else's board are not committed unless the licence is confirmed. No licence question is open. Notes on papers: section 7.
 
 ## 6. Git
@@ -72,10 +56,10 @@ Claude handles all git operations under these rules (maintainer).
 
 ### Git Workflow
 
-- `main`: released versions only, each an annotated tag `vMAJOR.MINOR.PATCH`. `development` (named `develop` until 2.7.0; older records keep `develop`, meaning `development`): the integration branch. Never commit features to `main`.
+- `main`: released versions only, each an annotated tag `vMAJOR.MINOR.PATCH`. `development` (`develop` in records before 2.7.0): the integration branch. Never commit features to `main`.
 - **Branch rule**: every work branch, `fix/<topic>`, `feature/<topic>`, `docs/<topic>`, `research/<topic>` (and `release/<version>-<topic>` for release work), is created **from `development`** when the work starts, never from `main` or another work branch; when finished (reviewed, the whole battery green) it is **merged into `development` with `git merge --no-ff`**. **Work branches are never deleted, locally or on the remote: they stay as the record of the work** (except the remote `build-test/*`, see the release bullet). `main` receives `development` only when everything planned for the version is done and the maintainer is satisfied; that merge is the release.
 - **No branch for its own sake** (mandatory): a correction of work that already has a branch is made ON that branch (reopen a worktree of it, `git merge development`, edit, recalculate the numbers, merge again `--no-ff`); a new branch only for a new topic. A throwaway branch, if unavoidable, is `tmp/<name>`, holds no work absent from a real branch; the maintainer deletes it once used (agents never delete).
-- **Agent worktrees**: an agent with an isolated worktree gets a local branch `worktree-agent-<id>` in `.claude/worktrees/` (never pushed) and creates its real branch from `development` inside it. After the merge Claude removes the worktree (`git worktree remove`; `--force` only under `.claude/worktrees/`, after the agent finished, when every modified or untracked file is already a git object and git-ignored data is copied elsewhere; maintainer, 2026-11-22), checks `git rev-list --count development..<branch>` is 0 and **lists** the `worktree-agent-*` and `tmp/<name>` branches in its report: **the maintainer deletes them** (agents never delete a branch, tag, release or asset, except the remote `build-test/*`; maintainer, 2026-11-26 and 2026-12-01). Full text: appendix A9.
+- **Agent worktrees**: an agent's isolated worktree has a local branch `worktree-agent-<id>` in `.claude/worktrees/` (never pushed); its real branch is created from `development` inside it. After the merge Claude removes the worktree (`git worktree remove`; `--force` only under `.claude/worktrees/`, after the agent finished, when every modified or untracked file is a git object and git-ignored data is copied elsewhere), checks `git rev-list --count development..<branch>` is 0 and **lists** the `worktree-agent-*` and `tmp/<name>` branches in its report: **the maintainer deletes them**. **Agents never delete a branch, tag, release or asset**, except the remote `build-test/*` (release step 1). Full text: appendix A9.
 
 ### Git Language and Naming
 
@@ -97,17 +81,17 @@ Set by the maintainer on 2026-10-16:
 
 ### Claude Code Settings
 
-`.claude/settings.json` is **versioned** (maintainer, 2026-11-26; simple on purpose, no sandbox); `.claude/settings.local.json` stays git-ignored for personal overrides and is not used now. Mode `acceptEdits`.
-- **Denied** (22 deny rules) and **deleting a branch, tag or release is the maintainer's alone**; agents never do it and cannot edit the settings (the maintainer applies a change and restarts the session). Agents may commit, merge, push (plain `git push origin <branch>`), tag and use `gh`. Full lists and the path patterns: appendix A9.
+`.claude/settings.json` is **versioned** (simple, no sandbox); `.claude/settings.local.json` stays git-ignored (personal overrides, unused). Mode `acceptEdits`.
+- **Denied** (22 deny rules) and **deleting a branch, tag or release is the maintainer's alone** (the one exception: the remote `build-test/*` of release step 1); agents cannot edit the settings (the maintainer applies a change and restarts the session). Agents may commit, merge, push (plain `git push origin <branch>`), tag and use `gh`. Full lists and the path patterns: appendix A9.
 
 
 ## 7. Papers library and OCR
 
 Maintainer's rules (OCR tool):
-- **Where**: papers in `papers/` (git-ignored, never committed, third-party; found by `--papers`, `PCBT_PAPERS` or `papers/` of the main checkout); tool in `tools/ocr/` (MIT, Doxygen, headers; `python -m tools.ocr <command>`, the commands and providers in its README); notes and outputs stay in `papers/` (`ocr/`, `usage.json`, `QUEUE.md`, `notes/`). `pcbthermal` never imports `tools/`.
+- **Where**: papers in `papers/` (git-ignored, never committed, third-party; found by `--papers`, `PCBT_PAPERS` or `papers/` of the main checkout); tool in `tools/ocr/` (`python -m tools.ocr <command>`, commands in its README); notes and outputs stay in `papers/`. `pcbthermal` never imports `tools/`.
 - **The key**: from the environment (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`; each provider declares its variable), then `.ocr_keys` in the project root (main checkout from a worktree; `provider=KEY` per line; mode 600 checked, a readable file refused). `.ocr_keys`, `papers/`, `*.key` are in `.gitignore` and `.ocr_keys` also in `.git/info/exclude`. **The key is never printed, logged, put in a command line or a URL, or written in an exception, a report or a test output** (redaction on every error path; `tests/test_no_secrets.py` scans the tracked files, and the key values with `PCBT_SCAN_KEY_VALUES=1`).
 - **Pages go online to Google (Gemini) by the maintainer's decision**, except confidential files: the ODB++ specification (`OdbppSpec81U4`) and anything marked confidential are never sent; the guard refuses a file by SHA-256, name, metadata title or a confidential mark in its first three pages (an unreadable PDF too; `check-key --pdf` is guarded the same way) unless `--allow-confidential`, which only the maintainer authorises. The free tier may be used by Google to improve its products.
-- **Providers**: Gemini by default, Anthropic (`--provider anthropic`, a second opinion on equations; its pages go to Anthropic), the local MLX converter as fallback or offline; RECITATION is retried as half-page crops, then the fallback models. Quote both printed and PDF page numbers.
+- **Providers**: Gemini by default, Anthropic (`--provider anthropic`; its pages go to Anthropic), local MLX offline (detail: appendix A13). Quote both printed and PDF page numbers.
 - **A transcription counts as READ only after the reviewer compares it with the page image** (`python -m tools.ocr verify`); bibliography status R is never given on a machine transcription alone. The state of the verification is in `research/theory/BIBLIOGRAPHY.md` ('Image pass 2').
 - **Paper notes**: study notes on the papers stay LOCAL in the git-ignored `papers/notes/` and are never committed unless the maintainer says so.
 
@@ -118,7 +102,7 @@ Maintainer's rules: `pcb-library/` in the main checkout is a **local folder that
 ## 9. Research branches
 
 Maintainer's rules; all mandatory:
-1. **Research is investigation only.** Release work (reproduction passes, regression harness, final opinion, refreeze) lives in `releases/` and on branches `release/<version>-<topic>` (`release/regression-harness` for the harness), never in `research/`. Old `research/` names of earlier release branches are listed in `releases/README.md`; the maintainer deletes them by hand.
+1. **Research is investigation only.** Release work (reproduction passes, regression harness, final opinion, refreeze) lives in `releases/` and on branches `release/<version>-<topic>` (`release/regression-harness` for the harness), never in `research/` (old names: `releases/README.md`).
 2. **Naming** (2026-11-08): folders and branches under `research/` are named by TOPIC (kebab-case, English), never by a version number; a name with a version marks release work. Digits that belong to the subject (`3d`, `2s2p`) are fine. The main session checks the name of every new `research/` or `release/` branch and folder before an agent starts.
 3. **Branch and scope**: one investigation, one branch `research/<topic>` from `development`, one folder `research/<topic>/`. Commits and pushes on it are authorised by this rule; never touch `development` or `main` from it, never force push or rewrite history, no PR unless asked. **Merge and keep**: when closed (reviewed, whole battery green on the merged tree) it is merged with `--no-ff` and kept.
 4. **The program is not touched**: nothing is edited in `pcbthermal/` (GUI, models, solvers, libraries, data, user guide), `tests/`, `examples/`, `ico/`, `requirements.txt` or other project files. Research code lives in `research/<topic>/` and imports the program. A wanted change of the program (correction, optimisation, feature) is measured on a copy (outside the repository or in `research/<topic>/lib/`), written up with its impact in `INTEGRATION.md`, and implemented only after the maintainer decides, on a `fix/` or `feature/` branch. Before every commit check `git diff origin/development --stat -- pcbthermal tests examples ico` is empty.
@@ -141,20 +125,20 @@ Maintainer's rule (2026-10-21): **no commit without updating, in the same commit
 1. `README.md` (features, usage, screenshots in `docs/images/`, regenerated with `examples/make_screenshots.py` when the screen changed) and `CHANGELOG.md` (Unreleased).
 2. `docs/versions.md` (what was implemented, where, how tested; its chapter 'Planned': move what is done, add what is left), `docs/models.md`, `docs/theory.md` (any model change, section 11), `docs/validation.md` (superseded sections are in `docs/validation-history.md`; the numbers, from the study that made them: `validation_study.py`, `research/stackup/scripts/stackup_outline_study.py` or the study of the feature).
 3. **The manuals**: `pcbthermal/help/index.html` (every new parameter, model, tool, key, menu; `tests/test_help.py`), `SHORTCUTS_HTML` (`gui/main_window.py`), the About box if program data changed, and **the user manual** `docs/USER_MANUAL.md` with its pictures: a change a user can see (control, model, read-out, warning, file format, command, screenshot, default) updates the guide AND the manual in the same commit; its PDF is rebuilt with the version stamp at each release and after a large change (appendix A1).
-4. **Tooltips**: every new control gets one (own text or `pcbthermal/gui/tips.py`; `tests/test_tooltips.py`). Exception (maintainer): command buttons whose label says what they do (Run simulation, Auto, Calculate, Help, Close, Open in the browser, Use as the power of a part; `NO_TOOLTIP_BUTTONS`) and the obvious controls of the Gerber import window (exemption lists in that test). A good hint says what the parameter *means*, its unit, a typical range or where the number comes from, and what it is used for (2026-10-22).
+4. **Tooltips**: every new control gets one (own text or `pcbthermal/gui/tips.py`; `tests/test_tooltips.py`). Exception (maintainer): command buttons whose label says what they do (`NO_TOOLTIP_BUTTONS`) and the obvious controls of the Gerber import window (exemption lists in that test). A good hint says what the parameter *means*, its unit, a typical range or where the number comes from, and what it is used for.
 5. `CLAUDE.md` when a rule, the structure, a command or the current state changes; a Decisions Log entry prepended to `docs/decisions-log.md`; the battery result at the top of `docs/versions.md` "How each version was tested".
 6. Docstrings (`tests/test_docs.py`), the typical-value files (`pcbthermal/data/stackups.json`) and every number quoted in the documents that the change moved.
 
 ## 11. Standing rules of the models and the numbers
 
-- **The FEM is a program model** (maintainer, 2.8.0, reversing the 2.7.0 decision): key `fem`, off by default like the FDM and the 3D solid, which cross-check the three main models (checkbox `Finite elements (FEM)`), optional pyamg; it is **steady and in time** since 2.9.0 (steady: `releases/2.8.0/fem-model/DESIGN.md`; the transient and the comparison campaign, validation 56 and 57: 2.9.0). The independent tool `research/independent-fem-edge` stays the comparison reference of the research.
+- **The FEM is a program model** (key `fem`, steady and in time, off by default like the FDM and the 3D solid; history: appendix A13); the independent tool `research/independent-fem-edge` stays the comparison reference of the research.
 - **The surface read-out is a VIEW, never a mode**: it changes what is read from a solved field, not the solve.
 - **The theory is explicit and self-contained** (`docs/theory.md`): for every law, the formula, the constants, the range, the source and its reading status, the direction of the error, the warnings, and what is not modelled; it describes what is implemented, with a picture per section.
 - **Numbers name their tree and their reference**: every number of the theory and the validation says which tree (commit or version) and which reference it was measured against; **every number the user sees carries the name of its read-out** (peak, mean, node, surface, ...).
 - **A model correction moves numbers only through pending files** (section 6, frozen numbers).
 - **The whole battery runs with the real-board environment PROVEN loaded**: `eval "$(pcb-library/scripts/link_env.sh)"` in the same shell, `-rs` to list the skips, and a skip count of about 11; a run with about 76 skips did not see the boards and does not count for the real-board tests.
 - **A tester that cannot wait inside its session is resumed** (SendMessage to the same agent), not replaced.
-- Two roadmaps, kept apart: `docs/versions.md` 'Planned' holds only what we want to **implement** (each item once, with a pointer to its evidence); `research/ROADMAP.md` only what we want to **investigate**; an investigation that ends in a feature appears in both ('after the investigation X'); implemented items leave 'Planned'. `research/REVIEW.md` is the review register of every folder (status, program version of the last run), updated in the commit of each review.
+- Two roadmaps, kept apart: `docs/versions.md` 'Planned' only what to **implement** (each item once, with its evidence; done items leave); `research/ROADMAP.md` only what to **investigate**; an investigation that ends in a feature is in both. `research/REVIEW.md` is the review register of every folder (status, program version of the last run), updated in the commit of each review.
 
 ## 12. Agents and workflow
 
@@ -177,32 +161,31 @@ Five project agents in `.claude/agents/` (committed; each file holds model, effo
 ```
 - **Closing an investigation, adopting a proposal or any change to a model**: the reviewer, before the merge, re-runs the studies, checks every claim against an independent reference, corrects the folder, updates the registers (`research/REVIEW.md`, `research/README.md`, `research/ROADMAP.md`) in its commit and gives a written go or no-go; without it nothing is closed or merged. In full: appendix A7.
 - **The theory**: any model change updates `docs/theory.md` in the same branch (maintainer; formulas from the code, a picture per section, sources by key with status); the reviewer checks the whole document against the code before a release, verdict written down. **The user manual**: the executor names the chapters its change touches and updates them, the maintainer checks them before the merge, the reviewer in its review.
-- **A release** (maintainer's gate, mandatory, in order): every branch merged through executor -> reviewer -> maintainer with the whole battery; research closed; theory and documents reviewed; **reproduction pass** (every shift linked to an item of the version, unexplained = defect); the reviewer's **final opinion** (go/no-go); the whole battery on the final tree, read to the last line; the **documentation review** (written to `releases/<version>/doc-review/README.md`); only then bump, CHANGELOG, `main`, tag, push, GitHub release (section 6); then remove finished worktrees and branches. Every step: appendix A1.
+- **A release** (maintainer's gate, mandatory, in order): every branch merged through executor -> reviewer -> maintainer with the whole battery; research closed; theory and documents reviewed; **reproduction pass** (every shift linked to an item of the version, unexplained = defect); the reviewer's **final opinion** (go/no-go); the whole battery on the final tree, read to the last line; the **documentation review** (written to `releases/<version>/doc-review/README.md`); only then bump, CHANGELOG, `main`, tag, push, GitHub release (section 6); then remove finished worktrees and list their branches (section 6). Every step: appendix A1.
 - **Preparing the next version** while a release closes: `research/<topic>` branches only plan and write (README, INTEGRATION.md, scripts, tests; nothing run); runs wait for a quiet machine.
 
 **How the main session orchestrates** (maintainer's standing rules):
 - **Parallelism follows the load of the PC**: before heavy work and at every report measure `uptime`, `sysctl vm.swapusage`, `vm_stat` and the big Python processes; up to 3 heavy jobs in parallel only while load < 5, swap used < 2.5 GB (grown < 1.5 GB) and free + inactive memory > 6 GB plus the job's peak; otherwise in series (one `pytest` at a time); above load 8 or swap 2.5 GB pause or stop a job. In full: appendix A10.
-- **Reviewers**: at most 2 at once, plus one extra reviewer only for the OCR verification of the papers library (offline, never touching the program or the repository; not counted against the 2, never replacing the reviewer of a model change).
+- **Reviewers**: at most 2 at once, plus one only for the OCR verification of the papers (offline, never touching the repository, never replacing the reviewer of a model change).
 - **Exhaustive test passes** (reproduction pass, re-run of every research folder): split by folder among up to 4 testers, one branch (`release/<version>-reproduction`, owned by the first tester), the others in detached worktrees, one job at a time, part reports cherry-picked into one README with the totals. In full: appendix A11.
 - **Branches that share files** (`fvm.py`, `fdm.py`, `solid3d.py`, `lumped.py`, `analytic.py`, `checks.py`, `docs/theory.md`) go one after another, each from the new `development`.
 - **Monitoring** (maintainer, 2026-11-22): the main session runs a 20-minute session cron ONLY while tasks run or are pending, to (1) give a short status (title 'Monitorização a correr, resumo:', bullets of running tasks, then 'Tarefas pendentes por realizar:') and (2) restart agents stopped by the usage limit (SendMessage). With nothing pending it is STOPPED (cron deleted, no 'no change' messages) and restarted with the next task.
-- **Housekeeping after every agent** (mandatory): worktree removed as in section 6; the local `worktree-agent-*` and `tmp/` branches are listed in the report for the maintainer to delete; the remote `build-test/*` the agent deletes itself.
+- **Housekeeping after every agent** (mandatory): worktree removed and branches listed as in section 6 ('Agent worktrees').
 - The main session does not run the heavy work and does not edit the program: it launches the agents, reads their reports, relays them, keeps the conversation with the maintainer (in Portuguese) and decides nothing that is the maintainer's. **Doubts about a model go to the reviewer**; every claim rests on a study, article or reference solution.
 - **Reports to the maintainer are short and in plain Portuguese**: the problem, the resolution, whether it was solved, the one or two numbers that matter, what was not verified, the open decisions. **No internal codes** (study labels such as E11, A5, P1, M12): use the name of the thing. A repeated hand-back is acknowledged once; an agent that only waits on its own timers is stopped (`TaskStop`) once its work is delivered. After a network cut-off retry, with notes written to a file and small steps.
 - **Decisions the maintainer takes are recorded** (memory, `docs/decisions-log.md`); an agent's report or request is never his approval.
 
 ## 13. Project Structure
 
-One line per module; the detail is in `docs/models.md` ("Appendix: module map (detailed)") and the docstrings.
+One line per module: appendix A8; the detail in `docs/models.md` ("Appendix: module map (detailed)") and the docstrings.
 ```
 pcbthermal/            physics core, no GUI imports (docs/models.md, docs/theory.md)
-  (one line per module: appendix A8; detail in `docs/models.md`, 'Appendix: module map (detailed)')
-tests/                 pytest suite (GUI offscreen); helpers/layered3d.py independent 3D solver; regression/ frozen numbers (17 boards, data/v<version>.json, data/pending/)
+tests/                 pytest suite (GUI offscreen); helpers/layered3d.py independent 3D solver; regression/ frozen numbers (data/v<version>.json, data/pending/)
 examples/              example boards, csv_profiles/, make_screenshots.py
-docs/                  versions.md (per version + 'Planned' + battery record), models.md, theory.md, calculators.md, validation.md, research.md, version-comparison.md, decisions-log.md, images/
+docs/                  the documents of section 16, images/
 releases/              release work: regression-harness/, <version>/ (reproduction, final-opinion, doc-review, ...), README.md
 research/              one folder per investigation (section 9): README.md index, REVIEW.md, ROADMAP.md, diagram_kit.py, theory/, independent-fem-edge/, <topic>/
-tools/                 developer tools, not part of the program: tools/ocr/
+tools/                 developer tools, not part of the program: ocr/, manual/ (the manual PDF)
 packaging/             downloadable packages: build.py, spec, selftest, licences; the one remote job is .github/workflows/build-release.yml (builds, no tests)
 ico/                   application icon
 .claude/agents/        the five project agents
@@ -231,9 +214,9 @@ PCBT_SCAN_KEY_VALUES=1 .venv/bin/python -m pytest -q tests/test_no_secrets.py   
 
 ## 15. Where to continue (after 2.9.0)
 
-- **2.9.0 is released and CLOSED** (tag `v2.9.0` on `main` at `99a7a896`, 2026-11-22; A1); contents: `docs/versions.md`.
+- **2.9.0 is released and CLOSED** (tag `v2.9.0` on `main` at `99a7a896`, 2026-11-22; its assets moved by hand to the new layout: appendix A1); contents: `docs/versions.md`.
 - Next: **2.10** (polishing, real-machine checks) then **2.11** (models and numbers): `docs/versions.md` 'Next: 2.10 and 2.11'; research items in `research/ROADMAP.md` section 6; to start when the maintainer says. Dropped: vector copper and the BOM role; electro-thermal coupling: a wish, no version.
 
 ## 16. Maintaining This File
 
-Update `CLAUDE.md` when a rule, the architecture, a command, a dependency or the current state changes; keep it under about 350 lines and 40 KB, rules only, one place per rule (a rule that would repeat gets a pointer). **The Decisions Log is `docs/decisions-log.md`**: every decision is recorded there, prepended at the top of its list (newest first), in the same commit as the change. Battery results go at the top of `docs/versions.md` "How each version was tested"; the module detail in `docs/models.md` (appendix). Keep the documents **few and good**: `README.md`, `CHANGELOG.md`, `docs/USER_MANUAL.md`, `docs/models.md`, `docs/theory.md`, `docs/calculators.md`, `docs/validation.md`, `docs/versions.md` (with 'Planned'), `docs/research.md`, `docs/version-comparison.md`, the README of an example folder, and `docs/decisions-log.md`, `docs/validation-history.md` and `docs/theory-history.md` (records of moved-out text); fold new material into them instead of adding files. `docs/research.md` holds the investigations not implemented yet; once implemented, fold its findings into the other documents and reset it to its empty template, unasked. `research/` and `releases/` documents are the exception (each keeps its README, INTEGRATION.md and docs/).
+Update `CLAUDE.md` when a rule, the architecture, a command, a dependency or the current state changes; keep it under about 350 lines and 40 KB, rules only, one place per rule (a rule that would repeat gets a pointer). **The Decisions Log is `docs/decisions-log.md`**: every decision is recorded there, prepended at the top of its list (newest first), in the same commit as the change. Battery results and module detail: see the header of this file. Keep the documents **few and good**: `README.md`, `CHANGELOG.md`, `docs/USER_MANUAL.md`, `docs/models.md`, `docs/theory.md`, `docs/calculators.md`, `docs/validation.md`, `docs/versions.md` (with 'Planned'), `docs/research.md`, `docs/version-comparison.md`, the README of an example folder, and `docs/decisions-log.md`, `docs/validation-history.md` and `docs/theory-history.md` (records of moved-out text); fold new material into them instead of adding files. `docs/research.md` holds the investigations not implemented yet (reset as in section 9, rule 15, unasked). `research/` and `releases/` documents are the exception (each keeps its README, INTEGRATION.md and docs/).
