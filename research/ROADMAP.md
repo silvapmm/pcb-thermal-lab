@@ -197,11 +197,11 @@ From `convection-laws/docs/measurement-plan.md` (the newer plan; `models-compari
 
 ## 6. After 2.9.0: what to investigate next
 
-Added after the release of 2.9.0; the program items that wait for these are in `docs/versions.md` ('Next: 2.10 and 2.11').
+Added after the release of 2.9.0; the program items that wait for these are in `docs/versions.md` ('Next: 2.10').
 
 | id | question | status | where | value | effort | feeds |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | E1 | update the five research folders recorded as 'stale by design' in `REVIEW.md` (`lumped-edge-link`, `lumped-ring-uniform-deficit`, `memory-guard`, `surface-readout-models`, `through-thickness-readout`; their tests copy pre-2.9.0 program text), each on its own `research/<topic>` branch, with the reviewer | ready | `research/REVIEW.md`, `releases/2.9.0/reproduction/README.md` | L | h per folder | the reproduction of the next release |
-| E2 | run on a quiet machine the 295 + 39 + 124 reproduction scripts that were 'not run' in the 2.9.0 pass | ready | `releases/2.9.0/reproduction/README.md` | M | d, heavy | the reproduction pass of 2.11 |
-| E3 | the 'usual agreement' ranges of the Difference view at cells other than 1 mm | ready | `research/models-comparison` (the comparison campaign) | M | d | C6 of 'Next: 2.10 and 2.11' |
-| E4 | the memory law against measured peaks (see H7) and the projection of slanted and curved outlines in the FEM, if they need research before the feature | ready | H7; `research/independent-fem-edge` | M | d, heavy | item D of 'Next: 2.10 and 2.11' |
+| E2 | run on a quiet machine the 295 + 39 + 124 reproduction scripts that were 'not run' in the 2.9.0 pass | ready | `releases/2.9.0/reproduction/README.md` | M | d, heavy | the reproduction pass of 2.10 |
+| E3 | the 'usual agreement' ranges of the Difference view at cells other than 1 mm | ready | `research/models-comparison` (the comparison campaign) | M | d | C6 of 'Next: 2.10' |
+| E4 | the memory law against measured peaks (see H7) and the projection of slanted and curved outlines in the FEM, if they need research before the feature | ready | H7; `research/independent-fem-edge` | M | d, heavy | item D of 'Next: 2.10' |

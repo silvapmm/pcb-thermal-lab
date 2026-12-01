@@ -215,7 +215,7 @@ PCBT_SCAN_KEY_VALUES=1 .venv/bin/python -m pytest -q tests/test_no_secrets.py   
 ## 15. Where to continue (after 2.9.0)
 
 - **2.9.0 is released and CLOSED** (tag `v2.9.0` on `main` at `99a7a896`, 2026-11-22; its assets moved by hand to the new layout: appendix A1); contents: `docs/versions.md`.
-- Next: **2.10** (polishing, real-machine checks) then **2.11** (models and numbers): `docs/versions.md` 'Next: 2.10 and 2.11'; research items in `research/ROADMAP.md` section 6; to start when the maintainer says. Dropped: vector copper and the BOM role; electro-thermal coupling: a wish, no version.
+- Next: **2.10**, holding both the small safe items and the model items (the old 2.11 is folded in, 2026-12-01; model numbers move through pending files, one refreeze): `docs/versions.md` 'Next: 2.10'; research items in `research/ROADMAP.md` section 6; to start when the maintainer says. Dropped: vector copper and the BOM role; electro-thermal coupling: a wish, no version.
 
 ## 16. Maintaining This File
 
