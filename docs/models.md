@@ -120,6 +120,19 @@ A one-layer board has its copper on the top face and the laminate under it. The 
 
 Workflow: explore with Analytic/Lumped, refine with the FVM at the **Auto** cell size, change the cell size once to confirm convergence, read the warnings.
 
+**Advantage, error and run time of each model** (the table that the README carried under 'Which model should I use?', moved here unchanged):
+
+| Model | Advantage | Apply it to | Error on the rise vs an independent finite-element solid (`docs/validation.md` 3) | Time (example board) |
+| :-- | :-- | :-- | :-- | :-- |
+| **FVM** (finite volumes) | reference, any geometry, full field, transient and animation | final answers, any board with a warning, via arrays, heat-up behaviour | 0.1 to 0.5 % (within about 1 % on a one-sided pad no larger than the heater, against converged finite elements) | 0.13 s (1 mm) |
+| **FDM** (finite differences) | the same equations on grid points, independent check of the FVM | comparing discretisations (steady state, animation, power profiles) | 0.5 to 1.1 % (up to 1.8 % with a metal block) | 0.12 s |
+| **3D solid** (finite volumes in 3D) | real slabs for every copper layer (several for copper above 105 µm) and gap, vias with their copper area, metal blocks; no "one node per layer" assumption | checking the layered models on your own board (small pads, copper edges, thick blocks); steady state only | 0.1 to 1.6 % (+2.3 to +4.9 % on one-sided pads at a 1 mm cell, too hot) | 0.1 to 10 s |
+| **FEM** (finite elements, off by default, `--model fem`) | several elements through thick copper (the resolved surface), conforming hollow vias, the film on the real face; no "one node per layer" assumption | thick plates and blocks, hollow vias under a part, the first seconds after a power step (with the default mesh the one to believe from about 0.3 s), checking the other models; steady, animation and power profiles (never decides a profile); needs pyamg above 30 000 unknowns | the reference of the comparison: on the 14 plain boards of the campaign the FVM reads -0.3 to +1.4 % and the 3D solid +0.1 to +2.2 % of its rise at 1 mm (`docs/validation.md` 56.1); surface of case 2 of Muzychka et al. within 0.05 K | seconds (2 s at 84 000 unknowns, 8 s at 315 000, with pyamg) |
+| **LPTN** (thermal network) | fastest, built from the real footprint and outline, several heaters heat each other; a part over a dense group of vias has the footprint in two zones (core and rest), on a 0.5 mm cell | design exploration, parameter sweeps, ranking layouts | 0.1 to 4.5 % (−4.5 % on a 20 mm one-sided pad, within 2.2 % on the other three boards) | about 10 ms |
+| **Analytic** (cosine series) | exact on uniform boards, independent of the FVM, shows the physics | quick estimates with solid planes, checking the FVM, teaching | 0 to 1.5 % on uniform boards and with vias, 24 % with a small copper pad | about 50 ms without vias, a few tenths of a second with vias |
+
+The lumped network and the analytic series need a rectangular board: on a board with an outline they run on the rectangle of the same area (the Results summary says so with a warning); every model reads the advanced stack-up.
+
 ### 2.6 Metal block (heat spreader) (theory §7)
 
 A **Heatsink with a thickness** (`thickness_mm > 0`, aluminium by default) is a metal block pressed on the outer face. FVM and FDM add one more node layer under it (the coverage of a cell by the block is the exact area of the block on the board, as the board cover; `validation.md` 54):

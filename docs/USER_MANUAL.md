@@ -86,8 +86,8 @@ legends).
 
 The first three are the **main models** (ticked by default). The last three are **cross-check
 models**: they are off by default and are used to check the main ones. Chapter 7 says what each
-model is for and when it is weak. The README of the project has a table "Which model should I
-use?" with the error of each model against an independent solution.
+model is for and when it is weak. Section 2.5 of `docs/models.md` has a table with the error of
+each model against an independent solution and its run time.
 
 **Rule of thumb.** Run the FVM first. Add the others to check the answer. If they agree within
 about 5 % and there are no warnings, the numbers are consistent. If they do not, trust the FVM.
@@ -113,7 +113,7 @@ Chapter 12 lists the limits of each model and points to the documents that measu
 | Document | What it holds |
 | :-- | :-- |
 | **Help - User guide** (`F1`) | The in-program guide: every parameter, short. The same file is `pcbthermal/help/index.html`. |
-| `README.md` | Features, install, the model table, versions. |
+| `README.md` | What the program is, download and install, the features, where the documents are, the licence. |
 | `docs/models.md` | The models, power profiles, computed heat transfer, the Gerber reader. |
 | `docs/theory.md` | Every equation and approximation, with the sources. |
 | `docs/validation.md` | The same scenarios in every model and against independent references. |
@@ -158,13 +158,20 @@ calculation process and the energy balance, and exits with a code that says the 
 
 1. **macOS**: open the app once and click **Done** on the warning. Then open **System Settings -
    Privacy & Security**, find the line about PCB Thermal Lab under *Security*, click **Open
-   Anyway**, confirm and authenticate with your password or Touch ID.
+   Anyway**, confirm and authenticate with your password or Touch ID. The button stays for about
+   an hour after the blocked start. Since macOS 15 (Sequoia) the old right click, Open no longer
+   bypasses Gatekeeper. Or, in a terminal, once: `xattr -dr com.apple.quarantine "PCB Thermal Lab.app"`.
 2. **Windows**: SmartScreen says "Windows protected your PC". Click **More info**, then **Run
-   anyway**.
+   anyway**. Do not unpack into a very deep folder.
 3. **Linux**: the package is built on Ubuntu 22.04 and needs glibc 2.35 or newer (Ubuntu 22.04
    and later, Debian 12 and later, Fedora 36 and later). Older systems (Ubuntu 20.04, Debian 11,
    RHEL and Rocky 8 and 9) are not supported by the package: install from source (section 2.3).
-   A normal desktop already has the system libraries Qt needs.
+   A normal desktop already has the system libraries Qt needs. The package expects a normal Linux
+   desktop and uses the system's own GLib, D-Bus, fontconfig, FreeType, libstdc++ and X11
+   libraries; only the xcb-util and xkbcommon libraries come in the package. Unpack it with
+   `tar xzf` and run `PCB-Thermal-Lab`. If it does not start, install the system packages: on
+   Debian or Ubuntu `sudo apt install libegl1 libgl1 libglib2.0-0 libdbus-1-3 libfontconfig1 libx11-xcb1 libxkbcommon0 libxcb-randr0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxcb-glx0 libxcb-render0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0`
+   (a desktop has them already); the Fedora and Arch names are in `packaging/README.md`.
 
 **Checking the download.** The release lists the SHA-256 checksum of each package and of the
 Qt source tar (`SHA256SUMS.txt`). Compare it with `shasum -a 256 FILE` (macOS), `sha256sum FILE` (Linux) or
@@ -174,6 +181,8 @@ Qt source tar (`SHA256SUMS.txt`). Compare it with `shasum -a 256 FILE` (macOS), 
 The licence texts, `SOURCE-OFFER.txt` and `REPLACING-QT.txt` are in each package, and the exact
 Qt source is attached to the release as one tar, `PCB-Thermal-Lab-<version>-Qt-source.tar`
 (unpack it with `tar -xf`; its folder `Qt-source/` holds the source tarballs and their checksums).
+Replacing the Qt libraries (`REPLACING-QT.txt`): the swap was checked on macOS only; it was not
+tried on Windows or Linux.
 
 ### 2.3 From the source code
 
