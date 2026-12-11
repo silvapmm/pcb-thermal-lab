@@ -142,7 +142,7 @@ the release on the project's GitHub page (*Releases*), one per system:
 
 | System | Package |
 | :-- | :-- |
-| Windows (64-bit) | `PCB-Thermal-Lab-<version>-windows-x64.zip` |
+| Windows 10 or 11 (64-bit) | `PCB-Thermal-Lab-<version>-windows-x64.zip` |
 | Linux (64-bit, glibc 2.35 or newer) | `PCB-Thermal-Lab-<version>-linux-x64.tar.gz` |
 | macOS (Apple silicon, macOS 14 or newer) | `PCB-Thermal-Lab-<version>-macos-arm64.zip` |
 

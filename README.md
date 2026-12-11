@@ -130,7 +130,7 @@ The packages of each release are on the [Releases page](https://github.com/silva
 
 | System | Package (2.9.0) | Requirement | First start |
 | :-- | :-- | :-- | :-- |
-| Windows x64 | [`PCB-Thermal-Lab-2.9.0-windows-x64.zip`](https://github.com/silvapmm/pcb-thermal-lab/releases/download/v2.9.0/PCB-Thermal-Lab-2.9.0-windows-x64.zip) | 64-bit Windows | SmartScreen, see below |
+| Windows x64 | [`PCB-Thermal-Lab-2.9.0-windows-x64.zip`](https://github.com/silvapmm/pcb-thermal-lab/releases/download/v2.9.0/PCB-Thermal-Lab-2.9.0-windows-x64.zip) | Windows 10 or 11 (64-bit) | SmartScreen, see below |
 | Linux x64 | [`PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz`](https://github.com/silvapmm/pcb-thermal-lab/releases/download/v2.9.0/PCB-Thermal-Lab-2.9.0-linux-x64.tar.gz) | glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+) | system libraries, see below |
 | macOS Apple silicon | [`PCB-Thermal-Lab-2.9.0-macos-arm64.zip`](https://github.com/silvapmm/pcb-thermal-lab/releases/download/v2.9.0/PCB-Thermal-Lab-2.9.0-macos-arm64.zip) | macOS 14 or newer, Apple silicon only | Gatekeeper, **Open Anyway** (below) |
 
