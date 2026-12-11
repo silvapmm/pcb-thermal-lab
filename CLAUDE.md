@@ -6,7 +6,7 @@ Project memory for Claude Code, loaded into every session: **rules, not history*
 
 ## 1. Project Overview
 
-**PCB Thermal Lab** (version: `pcbthermal.__version__`; the wxPython 1.0.0 it replaced, tag `legacy-wxpython-1.0.0`: appendix A13) is a physics package, command line and PySide 6 application for the thermal simulation of printed circuit boards. Author Pedro Silva (PMS Labs); MIT licence, Copyright (c) 2025-2026 Pedro Silva (PMS Labs) (`LICENSE`).
+**PCB Thermal Lab** (version: `pcbthermal.__version__`; the wxPython 1.0.0 it replaced, tag `legacy-wxpython-1.0.0`: appendix A13) is a physics package, command line and PySide 6 application for the thermal simulation of printed circuit boards. Author Pedro Silva (Silva Labs); MIT licence, Copyright (c) 2025-2026 Pedro Silva (Silva Labs) (`LICENSE`).
 - Users draw zones, heaters, vias and heatsinks (or import Gerber files) and run three main models, keys `fvm` (**Finite volume (FVM), reference**, cell-centred, direct/CG/SOR), `lumped` (**Thermal network (LPTN)**, rings per heater) and `analytic` (**Analytical (Fourier series)**, multilayer series with local corrections), plus three models off by default that cross-check them: `fdm` (node-centred finite differences of the same layered model, steady and time; see `docs/models.md` "FDM or FVM"), `solid3d` (3D finite volumes with real slabs, steady) and `fem` (finite elements, steady and in time, see section 11).
 - Outputs (maps, power profiles in time, animations, statistics, reports, CSV, figures) and the full feature list: `README.md`. Projects are JSON (`.pcbt.json`) or a package (`.pcbtz`).
 
@@ -25,7 +25,7 @@ Mandatory for all code and documentation.
 4. **Licence header on every source, script and configuration file** (maintainer, mandatory, in ALL files): the first two lines of every `.py` file (after a shebang or an encoding line, if any, and before the module docstring, which stays the first statement) are exactly:
 
    ```python
-   #  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+   #  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
    #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
    ```
 

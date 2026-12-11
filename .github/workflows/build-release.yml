@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 # Builds the downloadable packages (Windows x64, Linux x64, macOS arm64) and attaches them to the release of a tag. It is the only remote job of the project:
 # it builds, runs the --selftest of the package and attaches the files; it runs no test battery (that is the local CI, CLAUDE.md section 12).

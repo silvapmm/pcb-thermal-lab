@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file __init__.py
@@ -15,7 +15,7 @@ Typical use:
 """
 
 __version__ = "2.9.0"
-__author__ = "Pedro Silva (PMS Labs)"
+__author__ = "Pedro Silva (Silva Labs)"
 __project_url__ = "https://github.com/silvapmm/pcb-thermal-lab"
 # Contact of the author, published on purpose (maintainer): the About box, the README and the written Qt source offer of the packages
 __contact__ = "silva.pmm@gmail.com"

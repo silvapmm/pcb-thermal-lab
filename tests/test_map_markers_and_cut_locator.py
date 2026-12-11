@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file test_map_markers_and_cut_locator.py
@@ -377,7 +377,7 @@ def test_a_window_without_settings_never_uses_the_real_preference_store(qtbot):
     from pcbthermal.gui import boxes
     from pcbthermal.gui.document import Document
     from pcbthermal.gui.main_window import MainWindow
-    native = QSettings("PMS Labs", "PCB Thermal Lab").fileName()           # The real store of this machine (the class itself is not patched)
+    native = QSettings("Silva Labs", "PCB Thermal Lab").fileName()           # The real store of this machine (the class itself is not patched)
     win = MainWindow(Document())
     qtbot.addWidget(win)
     assert win.settings.fileName() != native

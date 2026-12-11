@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file help.py
@@ -170,7 +170,7 @@ class AboutDialog(QDialog):
             f"<p>Author: {__author__}<br>"
             f"Project: <a href=\"{__project_url__}\">{__project_url__}</a><br>"
             f"Contact: <a href=\"mailto:{__contact__}\">{__contact__}</a><br>"
-            "Copyright © 2025-2026 Pedro Silva (PMS Labs). Released under the MIT License (see the LICENSE file).</p>"
+            "Copyright © 2025-2026 Pedro Silva (Silva Labs). Released under the MIT License (see the LICENSE file).</p>"
             f"<p style=\"margin-bottom:8px\">{bundle_info.qt_sentence()}</p>"
             + (f"<p>Custom defaults in use: {defaults.diff_text()}<br>{defaults.user_file()}</p>" if defaults.has_user_file() and defaults.diff_text() else ""))
         self.text.setTextFormat(Qt.RichText)

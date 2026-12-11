@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 # PyInstaller specification of PCB Thermal Lab (one folder, not one file: the Qt libraries stay ordinary, replaceable files, which the LGPL asks for).
 # Run through packaging/build.py, which makes the venv, the licence staging folder (PCBT_STAGING) first:
@@ -115,4 +115,4 @@ coll = COLLECT(*programs, a.binaries, a.datas, name=NAME, upx=False)            
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="PCB Thermal Lab.app", icon=icon, bundle_identifier="io.github.silvapmm.pcb-thermal-lab", version=VERSION,                # noqa: F821
                  info_plist={"CFBundleName": "PCB Thermal Lab", "CFBundleDisplayName": "PCB Thermal Lab", "CFBundleShortVersionString": VERSION,
-                             "NSHighResolutionCapable": True, "NSHumanReadableCopyright": "Copyright (c) 2025-2026 Pedro Silva (PMS Labs). MIT License; Qt under the LGPL-3.0."})
+                             "NSHighResolutionCapable": True, "NSHumanReadableCopyright": "Copyright (c) 2025-2026 Pedro Silva (Silva Labs). MIT License; Qt under the LGPL-3.0."})

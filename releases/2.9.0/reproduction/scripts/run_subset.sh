@@ -1,5 +1,5 @@
 #!/bin/zsh
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 # Run the scripts of a subset list (select_scripts.py output: folder, script, class) one at a time: tree, then the v2.8.0 package,
 # then (class T only) the tree with the old-stepping shim. A timeout on the tree skips the other runs (not reproduced).

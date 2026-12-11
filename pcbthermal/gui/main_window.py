@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file main_window.py
@@ -230,7 +230,7 @@ class MainWindow(QMainWindow):
         """
         th.fix_number_locale()                                  # Decimal point everywhere, before any spin box exists
         super().__init__()
-        self.settings = settings or QSettings("PMS Labs", "PCB Thermal Lab")
+        self.settings = settings or QSettings("Silva Labs", "PCB Thermal Lab")
         boxes.set_store(self.settings)                         # The open or collapsed state of every box is kept in the settings, by key
         self.theme_name = self.settings.value("theme", "dark")
         self.doc = doc or Document()
