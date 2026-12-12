@@ -1839,7 +1839,7 @@ No table of expected shifts exists for this pair, so the shifts are not classifi
 > - **Metal block beyond the board outline** is cut at the outline in the FVM, FDM and 3D solid; before, it drained into the cells off the board and the part read about 38 K too cold (FVM 66.8 against 104.7 degC on the test board) without any warning. The input check now measures the block against the outline.
 > 
 > ### Changed
-> - **Licence header**: every Python file starts with the copyright and MIT notice of Pedro Silva (PMS Labs); `tests/test_license_header.py` checks it for new files.
+> - **Licence header**: every Python file starts with the copyright and MIT notice of Pedro Silva (Silva Labs); `tests/test_license_header.py` checks it for new files.
 
 </details>
 

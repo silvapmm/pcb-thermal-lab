@@ -1,6 +1,6 @@
 # PCB Thermal Lab: User Manual
 
-Program version 2.9.0 · PMS Labs · MIT licence
+Program version 2.9.0 · Silva Labs · MIT licence
 
 This manual is for engineers and technicians who want to know how hot a printed circuit board
 and its parts will run. It explains how to install the program, walks through every window,

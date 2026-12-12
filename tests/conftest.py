@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file conftest.py
@@ -57,7 +57,7 @@ def _private_config_folder(monkeypatch, tmp_path_factory):
 def _private_window_settings(monkeypatch, tmp_path):
     """!
     @brief Give every MainWindow built without its own settings a private, empty settings file.
-    The default `QSettings("PMS Labs", "PCB Thermal Lab")` is the user's real preference store: a window closed by one test saved its geometry and dock state there and the next
+    The default `QSettings("Silva Labs", "PCB Thermal Lab")` is the user's real preference store: a window closed by one test saved its geometry and dock state there and the next
     test restored them (docks closed or narrow), so a layout test passed alone and failed after other tests (the Profiles cut-overlay test, 2 of 3 batteries; reproduced
     by the review with a scratch store holding a closed dock: `-1 >= 0` every time), and the battery wrote the theme and the box states into the user's own preferences.
     Only the module `main_window` is patched (the one place of the program that builds the default store); a window given its own settings is untouched, and two

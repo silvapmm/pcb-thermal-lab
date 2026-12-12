@@ -4,7 +4,7 @@
 
 ## The claim
 
-`tests/test_map_markers_and_cut_locator.py::test_profiles_tab_never_scrolls_sideways_and_keeps_its_cut_picture[size0]` failed in 2 of the last 3 whole batteries (`_controls2.indexOf(cut_overlay) >= 0` gave -1) and passed alone. The author's cause: the tests that build `MainWindow(doc)` without `settings` use the real store `QSettings("PMS Labs", "PCB Thermal Lab")`; every closed window saves its geometry, `window_state` and `dock_sizes` there and the next window restores them. The fix: an autouse fixture in `tests/conftest.py` that redirects that store to a private `.ini` per test. The author could not reproduce the failure.
+`tests/test_map_markers_and_cut_locator.py::test_profiles_tab_never_scrolls_sideways_and_keeps_its_cut_picture[size0]` failed in 2 of the last 3 whole batteries (`_controls2.indexOf(cut_overlay) >= 0` gave -1) and passed alone. The author's cause: the tests that build `MainWindow(doc)` without `settings` use the real store `QSettings("Silva Labs", "PCB Thermal Lab")`; every closed window saves its geometry, `window_state` and `dock_sizes` there and the next window restores them. The fix: an autouse fixture in `tests/conftest.py` that redirects that store to a private `.ini` per test. The author could not reproduce the failure.
 
 ## The cause, reproduced
 

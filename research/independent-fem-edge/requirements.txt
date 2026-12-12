@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 # Scratch environment of research/independent-fem-edge ONLY (never merged into the project requirements.txt).
 # python3 -m venv research/independent-fem-edge/.venv-research && research/independent-fem-edge/.venv-research/bin/pip install -r research/independent-fem-edge/requirements.txt
