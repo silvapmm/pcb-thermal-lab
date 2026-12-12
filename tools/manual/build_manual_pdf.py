@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file build_manual_pdf.py
@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MANUAL = ROOT / "docs" / "USER_MANUAL.md"
-STAMP = re.compile(r"^Program version (\S+) ")           # The stamp line of the manual: 'Program version 2.8.0 · PMS Labs · MIT licence'
+STAMP = re.compile(r"^Program version (\S+) ")           # The stamp line of the manual: 'Program version 2.8.0 · Silva Labs · MIT licence'
 RELEASE_ASSET = "PCB-Thermal-Lab-User-Manual.pdf"         # Name of the file attached to a GitHub release (no version: 'latest/download' finds it)
 
 log = logging.getLogger("tools.manual")
@@ -413,7 +413,7 @@ def build(md_path, pdf_path):
             @param path PDF to write.
             """
             super().__init__(str(path), pagesize=L["A4"], leftMargin=L["margin"], rightMargin=L["margin"], topMargin=L["margin"] + 8 * mm,
-                             bottomMargin=L["margin"] + 8 * mm, title=title, author="Pedro Silva (PMS Labs)",
+                             bottomMargin=L["margin"] + 8 * mm, title=title, author="Pedro Silva (Silva Labs)",
                              subject=f"User manual of PCB Thermal Lab {version}", creator="tools/manual/build_manual_pdf.py")
             frame = Frame(self.leftMargin, self.bottomMargin, self.width, self.height, id="body")
             self.addPageTemplates([PageTemplate("cover", [frame], onPageEnd=self._cover_page),
@@ -454,7 +454,7 @@ def build(md_path, pdf_path):
             canv.rect(0, L["page_h"] - 14 * mm, L["page_w"], 14 * mm, stroke=0, fill=1)
             canv.setFont("DejaVu", 8)
             canv.setFillColor(L["ink3"])
-            canv.drawString(L["margin"], L["margin"], "MIT licence · Copyright (c) 2025-2026 Pedro Silva (PMS Labs)")
+            canv.drawString(L["margin"], L["margin"], "MIT licence · Copyright (c) 2025-2026 Pedro Silva (Silva Labs)")
             canv.restoreState()
 
         def _body_page(self, canv, doc):

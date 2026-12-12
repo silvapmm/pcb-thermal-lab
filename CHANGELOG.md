@@ -7,6 +7,8 @@ MAJOR for incompatible changes, MINOR for new features, PATCH for fixes. Release
 
 ### Changed
 
+- **Author organisation renamed to Silva Labs** (`docs/silva-labs-name`, maintainer's order of 2026-12-11; text only, no model number moves): the name in the licence headers of every file, `LICENSE`, `README.md`, the About box and the package notices is now 'Silva Labs'; the released versions and their tags keep the old name.
+
 - **Release assets layout from the next version** (`feature/release-assets-layout`, maintainer's decision of 2026-12-01; no model changes, no number moves): a release carries exactly the three packages, `SHA256SUMS.txt` (the packages and the Qt tar), `PCB-Thermal-Lab-User-Manual.md`, the manual PDF (attached by hand after the release) and ONE plain tar `PCB-Thermal-Lab-X.Y.Z-Qt-source.tar` (folder `Qt-source/` with the five `*.tar.xz` and `QT-SOURCE-SHA256.txt`); the five Qt tarballs are no longer loose assets. The workflow, `packaging/check_release.py` (opens the tar and checks every sum), `packaging/release_notes.py`, `packaging/build.py`, the packaging README and `tests/test_packaging.py` follow; README and the manual name the one tar. The Markdown manual of a release has its 42 picture links rewritten to `raw.githubusercontent.com/.../<tag>/docs/images/` (`packaging/release_manual.py`; the step fails on a relative link left, a changed count or a missing picture), so it is complete outside the repository. Release 2.9.0 was converted to this layout by hand. The text of a release is SHORT (a fixed sentence with links pinned to the tag, First run with the SHA-256 table, Qt and PySide source) and no longer pastes the CHANGELOG section, which must still exist for the workflow to proceed (`packaging/release_notes.py`).
 
 ## [2.9.0] - 2026-11-22
@@ -562,7 +564,7 @@ The Solver settings (models, cell, solver, memory limit) and the Gerber import l
 - **Metal block beyond the board outline** is cut at the outline in the FVM, FDM and 3D solid; before, it drained into the cells off the board and the part read about 38 K too cold (FVM 66.8 against 104.7 degC on the test board) without any warning. The input check now measures the block against the outline.
 
 ### Changed
-- **Licence header**: every Python file starts with the copyright and MIT notice of Pedro Silva (PMS Labs); `tests/test_license_header.py` checks it for new files.
+- **Licence header**: every Python file starts with the copyright and MIT notice of Pedro Silva (Silva Labs); `tests/test_license_header.py` checks it for new files.
 
 ## [2.4.2] - 2026-10-29
 

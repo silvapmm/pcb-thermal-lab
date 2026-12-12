@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file test_packaging.py
@@ -184,7 +184,7 @@ def test_workflow_triggers_and_gates(workflow):
     release = workflow.split("\n  release:")[1]
     assert "if: startsWith(github.ref, 'refs/tags/v')" in release
     assert workflow.count("contents: write") == 1 and "contents: write" in release
-    assert workflow.startswith("#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.\n#  This code is licensed under the MIT License.")
+    assert workflow.startswith("#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.\n#  This code is licensed under the MIT License.")
     assert "--generate-notes" not in workflow and "--latest" not in workflow and "--draft" in release and "--notes-file" in release
     assert "secrets." not in workflow.replace("secrets.GITHUB_TOKEN", "")
     assert "packaging/release_notes.py" in release
@@ -226,7 +226,7 @@ def test_source_offer_names_the_attached_tarballs_and_the_second_contact(tmp_pat
         text = (tmp_path / "SOURCE-OFFER.txt").read_text(encoding="utf-8")
         assert "attached to the release page" in text and "qtbase-everywhere-src-6.12.0.tar.xz" in text
         assert "inside the tar PCB-Thermal-Lab-" in text and "-Qt-source.tar" in text
-        assert "https://github.com/silvapmm/pcb-thermal-lab/issues" in text and "Pedro Silva (PMS Labs)" in text
+        assert "https://github.com/silvapmm/pcb-thermal-lab/issues" in text and "Pedro Silva (Silva Labs)" in text
         assert "by e-mail at silva.pmm@gmail.com" in text and "TODO" not in text
         assert "silva.pmm@gmail.com" in (tmp_path / "NOTICE.txt").read_text(encoding="utf-8")
 

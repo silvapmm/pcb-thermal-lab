@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file study_real_vias_stats.py

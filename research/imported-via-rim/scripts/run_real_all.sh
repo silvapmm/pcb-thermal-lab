@@ -1,5 +1,5 @@
 #!/bin/sh
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 # Run the real-board comparison on the boards of the local library, one at a time (from the repository root).
 PY=${PY:-.venv/bin/python}

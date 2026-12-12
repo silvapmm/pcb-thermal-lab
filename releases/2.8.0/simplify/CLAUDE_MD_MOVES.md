@@ -48,7 +48,7 @@ Order of the entries kept: yes.
 | Text | In CLAUDE.md |
 | :-- | :-- |
 | something that must exist and be a RULE is putting that header, the one that mentions me and the licence, in ALL files | yes |
-| #  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved. | yes |
+| #  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved. | yes |
 | #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution. | yes |
 | Work branches are never deleted, locally or on the remote: they stay as the record of the work. | yes |
 | The key is never printed, logged, put in a command line or a URL, or written in an exception, a report or a test output | yes |

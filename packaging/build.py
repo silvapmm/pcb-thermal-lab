@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file build.py
@@ -429,7 +429,7 @@ def write_notice_files(staging, release):
 This program uses Qt {qt} and PySide6 {pyside} (Qt for Python), Copyright (c) The Qt Company Ltd. and other contributors, under the GNU Lesser General
 Public License version 3. The texts are in licenses/Qt/ (LGPL-3.0.txt and GPL-3.0.txt). Source: see SOURCE-OFFER.txt. You may replace the Qt and PySide
 libraries of this package with your own build: see REPLACING-QT.txt. The notices of the third-party code inside Qt are in licenses/Qt/THIRD-PARTY-NOTICES.txt and
-the licences of the other libraries in licenses/ (INDEX.txt lists them). The program itself, PCB Thermal Lab, is Copyright (c) 2025-2026 Pedro Silva (PMS Labs)
+the licences of the other libraries in licenses/ (INDEX.txt lists them). The program itself, PCB Thermal Lab, is Copyright (c) 2025-2026 Pedro Silva (Silva Labs)
 under the MIT License (LICENSE). Contact: {SECOND_CONTACT}, or the Issues page, {ISSUES_URL}.
 """, encoding="utf-8")
     (staging / "SOURCE-OFFER.txt").write_text(f"""Source of Qt and PySide 6 in this package, and the written offer
@@ -444,7 +444,7 @@ PySide6_Essentials {pyside} and shiboken6 {pyside} for this system, as published
   https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-{pyside}-src/
 Git: https://code.qt.io/cgit/qt/ and https://code.qt.io/cgit/pyside/pyside-setup.git (tag v{pyside}).
 
-Written offer. I, Pedro Silva (PMS Labs), who distribute this package, will give you or any third party, on request and for at least three (3) years from the date
+Written offer. I, Pedro Silva (Silva Labs), who distribute this package, will give you or any third party, on request and for at least three (3) years from the date
 of the release of this package, the complete corresponding source of Qt {qt} and PySide 6 {pyside} as used in this package, for no more than the cost of physically
 performing the distribution. Name this package and its version in your request. The offer is valid whether or not the release page is still online.
 {contact}

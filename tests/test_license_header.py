@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 """!
 @file test_license_header.py
@@ -15,7 +15,7 @@ import pathlib
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LINE1 = "Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved."
+LINE1 = "Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved."
 LINE2 = "This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution."
 HEADER = ("#  " + LINE1, "#  " + LINE2)
 HTML_HEADER = ("<!--", "  " + LINE1, "  " + LINE2, "-->")

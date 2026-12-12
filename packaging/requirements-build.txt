@@ -1,4 +1,4 @@
-#  Copyright (c) 2026 Pedro Silva (PMS Labs). All rights reserved.
+#  Copyright (c) 2026 Pedro Silva (Silva Labs). All rights reserved.
 #  This code is licensed under the MIT License. Inclusion of this notice is required in any redistribution.
 # Build requirements of the downloadable packages (packaging/build.py installs them next to the run-time lines of requirements.txt, in packaging/.venv-build).
 # PINNED EXACTLY: the release carries the Qt and PySide source of the version in these lines, so every runner must bundle that very version; build.py fails when the
